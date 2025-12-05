@@ -1,0 +1,282 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Veterinario - VetCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-success text-white shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">
+                        <i class="fas fa-user-md"></i> Bienvenido Dr(a). {{ user.first_name }} {{ user.last_name }}
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        <i class="fas fa-stethoscope"></i> Veterinario | 
+                        <i class="fas fa-clock"></i> {{ "now"|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-calendar-day fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="mb-0">{{ citas_hoy }}</h3>
+                    <p class="text-muted mb-0">Citas Hoy</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-paw fa-3x text-success"></i>
+                    </div>
+                    <h3 class="mb-0">{{ total_mascotas }}</h3>
+                    <p class="text-muted mb-0">Mascotas Registradas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                    </div>
+                    <h3 class="mb-0">{{ productos_bajo_stock }}</h3>
+                    <p class="text-muted mb-0">Productos Bajo Stock</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-comment-medical fa-3x text-info"></i>
+                    </div>
+                    <h3 class="mb-0">0</h3>
+                    <p class="text-muted mb-0">Mensajes Nuevos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tasks"></i> Panel de Gestión
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_mascotas' %}" class="btn btn-outline-primary w-100 p-3">
+                                <i class="fas fa-dog fa-2x mb-2"></i>
+                                <br><strong>Gestionar Mascotas</strong>
+                                <small class="d-block text-muted">Ver, agregar, editar</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'gestionar_productos' %}" class="btn btn-outline-success w-100 p-3">
+                                <i class="fas fa-boxes fa-2x mb-2"></i>
+                                <br><strong>Gestionar Productos</strong>
+                                <small class="d-block text-muted">Inventario y precios</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'mis_citas' %}" class="btn btn-outline-info w-100 p-3">
+                                <i class="fas fa-calendar-alt fa-2x mb-2"></i>
+                                <br><strong>Ver Citas</strong>
+                                <small class="d-block text-muted">Agenda completa</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_chats' %}" class="btn btn-outline-warning w-100 p-3">
+                                <i class="fas fa-comments fa-2x mb-2"></i>
+                                <br><strong>Mensajes</strong>
+                                <small class="d-block text-muted">Chat con clientes</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_historiales' %}" class="btn btn-outline-danger w-100 p-3">
+                                <i class="fas fa-file-medical-alt fa-2x mb-2"></i>
+                                <br><strong>Historiales</strong>
+                                <small class="d-block text-muted">Registros médicos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'agregar_mascota_adopcion' %}" class="btn btn-outline-purple w-100 p-3">
+                                <i class="fas fa-paw fa-2x mb-2"></i>
+                                <br><strong>Agregar Mascota en Adopción</strong>
+                                <small class="d-block text-muted">Para que clientes adopten</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'gestionar_adopciones' %}" class="btn btn-outline-secondary w-100 p-3">
+                                <i class="fas fa-heart fa-2x mb-2"></i>
+                                <br><strong>Gestionar Adopciones</strong>
+                                <small class="d-block text-muted">Revisar solicitudes</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Citas Pendientes -->
+            {% if citas_pendientes %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Citas Pendientes
+                    </h5>
+                    <a href="{% url 'mis_citas' %}" class="btn btn-sm btn-primary">Ver Todas</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha/Hora</th>
+                                    <th>Mascota</th>
+                                    <th>Propietario</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cita in citas_pendientes %}
+                                <tr>
+                                    <td>
+                                        <small>
+                                            <i class="fas fa-calendar"></i> {{ cita.fecha_hora|date:"d/m/Y" }}<br>
+                                            <i class="fas fa-clock"></i> {{ cita.fecha_hora|date:"H:i" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ cita.mascota.nombre }}</strong><br>
+                                        <small class="text-muted">{{ cita.mascota.get_especie_display }}</small>
+                                    </td>
+                                    <td>{{ cita.mascota.propietario.get_full_name }}</td>
+                                    <td>{{ cita.motivo|truncatewords:5 }}</td>
+                                    <td><span class="badge bg-warning">{{ cita.get_estado_display }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="fas fa-calendar-check fa-3x mb-3"></i>
+                    <p>No hay citas pendientes en este momento</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Alertas -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-circle"></i> Alertas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if productos_bajo_stock > 0 %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-box"></i> <strong>{{ productos_bajo_stock }}</strong> productos con stock bajo
+                        <br>
+                        <a href="{% url 'gestionar_productos' %}" class="alert-link">Ver productos</a>
+                    </div>
+                    {% endif %}
+                    
+                    {% if citas_hoy > 0 %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-calendar"></i> Tienes <strong>{{ citas_hoy }}</strong> citas programadas hoy
+                        <br>
+                        <a href="{% url 'mis_citas' %}" class="alert-link">Ver agenda</a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Sistema funcionando correctamente
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acceso Rápido -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-rocket"></i> Acceso Rápido
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'agregar_producto' %}" class="btn btn-outline-success">
+                            <i class="fas fa-plus"></i> Agregar Producto
+                        </a>
+                        <a href="{% url 'mis_citas' %}" class="btn btn-outline-info">
+                            <i class="fas fa-calendar-plus"></i> Ver Citas
+                        </a>
+                        <a href="{% url 'crear_historial' %}" class="btn btn-outline-warning">
+                            <i class="fas fa-file-medical"></i> Nuevo Historial
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .hover-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .stat-icon {
+        opacity: 0.8;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .btn {
+        border-radius: 8px;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}

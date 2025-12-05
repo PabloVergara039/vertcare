@@ -1,0 +1,90 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}Mis Citas - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-calendar-alt"></i> Mis Citas</h2>
+        <a href="{% url 'agendar_cita' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Agendar Cita
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha/Hora</th>
+                    <th>Mascota</th>
+                    {% if user.rol != 'cliente' %}
+                    <th>Propietario</th>
+                    {% endif %}
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cita in citas %}
+                <tr>
+                    <td>
+                        {{ cita.fecha_hora|date:"d/m/Y" }}<br>
+                        <small>{{ cita.fecha_hora|date:"H:i" }}</small>
+                    </td>
+                    <td>{{ cita.mascota.nombre }}</td>
+                    {% if user.rol != 'cliente' %}
+                    <td>{{ cita.mascota.propietario.get_full_name }}</td>
+                    {% endif %}
+                    <td>{{ cita.motivo|truncatewords:10 }}</td>
+                    <td>
+                        {% if cita.estado == 'pendiente' %}
+                        <span class="badge bg-warning">Pendiente</span>
+                        {% elif cita.estado == 'confirmada' %}
+                        <span class="badge bg-success">Confirmada</span>
+                        {% elif cita.estado == 'completada' %}
+                        <span class="badge bg-info">Completada</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ cita.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'detalle_cita' cita.id %}" class="btn btn-sm btn-info" title="Ver detalle">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        
+                        {% if cita.puede_reprogramar and user.rol == 'cliente' %}
+                        <a href="{% url 'reprogramar_cita' cita.id %}" class="btn btn-sm btn-warning" title="Reprogramar">
+                            <i class="fas fa-calendar-alt"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if cita.puede_cancelar and user.rol == 'cliente' %}
+                        <a href="{% url 'cancelar_cita' cita.id %}" class="btn btn-sm btn-danger" title="Cancelar">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% if cita.puede_dejar_resena and user.rol == 'cliente' %}
+                            {% if not cita.resena %}
+                            <a href="{% url 'crear_resena' cita.id %}" class="btn btn-sm btn-success" title="Dejar reseña">
+                                <i class="fas fa-star"></i>
+                            </a>
+                            {% else %}
+                            <span class="badge bg-success" title="Ya reseñado">
+                                <i class="fas fa-check"></i> Reseñado
+                            </span>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No hay citas registradas</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

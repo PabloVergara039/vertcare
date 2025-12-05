@@ -1,0 +1,55 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}Mensajes - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-comments"></i> Conversaciones</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% if user.rol == 'cliente' %}
+                        {% for vet in veterinarios %}
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between">
+                                <strong>Dr(a). {{ vet.get_full_name }}</strong>
+                                <small class="text-muted">Vet</small>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="list-group-item text-center text-muted">
+                            No hay conversaciones
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Selecciona una conversación</h5>
+                </div>
+                <div class="card-body" style="height: 400px; overflow-y: auto;">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-comments fa-3x mb-3"></i>
+                        <p>Selecciona un veterinario para iniciar una conversación</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Escribe un mensaje...">
+                        <button class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Enviar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

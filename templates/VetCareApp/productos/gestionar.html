@@ -1,0 +1,84 @@
+{% extends 'VetCareApp/base.html' %}
+{% load vetcare_filters %}
+
+{% block title %}Gestionar Productos - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-boxes"></i> Gestión de Productos</h2>
+        <a href="{% url 'agregar_producto' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Agregar Producto
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio Venta</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.codigo }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td><span class="badge bg-primary">{{ producto.get_categoria_display }}</span></td>
+                    <td>{{ producto.precio_venta|precio_chileno }}</td>
+                    <td>
+                        {% if producto.necesita_reposicion %}
+                        <span class="badge bg-danger">{{ producto.stock }}</span>
+                        {% else %}
+                        {{ producto.stock }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if producto.activo %}
+                        <span class="badge bg-success">Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'editar_producto' producto.id %}" class="btn btn-sm btn-primary" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form method="POST" action="{% url 'eliminar_producto' producto.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger" 
+                                    onclick="return confirmarEliminar('{{ producto.nombre }}', {{ producto.activo|yesno:'true,false' }})"
+                                    title="{% if producto.activo %}Desactivar{% else %}Reactivar{% endif %}">
+                                <i class="fas fa-{% if producto.activo %}trash{% else %}check{% endif %}"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No hay productos registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function confirmarEliminar(nombreProducto, activo) {
+    if (activo) {
+        return confirm(`¿Estás seguro de que deseas DESACTIVAR el producto "${nombreProducto}"?\n\n` +
+                      `El producto ya no será visible en la tienda, pero se mantendrá en el historial.`);
+    } else {
+        return confirm(`¿Estás seguro de que deseas REACTIVAR el producto "${nombreProducto}"?\n\n` +
+                      `El producto volverá a estar visible en la tienda.`);
+    }
+}
+</script>
+{% endblock %}

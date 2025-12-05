@@ -1,0 +1,118 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Mensajes - VetCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4"><i class="fas fa-comments"></i> Mensajes</h1>
+
+    {% if user.rol == 'cliente' %}
+    <!-- Sección para iniciar chat con veterinarios -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-user-md"></i> Iniciar Chat con un Veterinario</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for veterinario in veterinarios %}
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="card text-center h-100 shadow-sm hover-card">
+                        <div class="card-body">
+                            {% if veterinario.foto_perfil %}
+                            <img src="{{ veterinario.foto_perfil.url }}" class="rounded-circle mb-3 shadow" width="80" height="80" style="object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
+                            {% endif %}
+                            <h6 class="mb-1">Dr. {{ veterinario.get_full_name }}</h6>
+                            <small class="text-muted d-block mb-3">Veterinario</small>
+                            <a href="{% url 'iniciar_chat' veterinario.id %}" class="btn btn-sm btn-primary w-100">
+                                <i class="fas fa-comment"></i> Iniciar Chat
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <p class="text-muted text-center">No hay veterinarios disponibles en este momento.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Chats existentes -->
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-inbox"></i> Mis Chats ({{ chats.count }})</h5>
+        </div>
+        <div class="list-group list-group-flush">
+            {% for chat in chats %}
+            <a href="{% url 'ver_chat' chat.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between align-items-start">
+                    <div class="d-flex align-items-center">
+                        {% if user.rol == 'cliente' %}
+                            {% if chat.veterinario.foto_perfil %}
+                            <img src="{{ chat.veterinario.foto_perfil.url }}" class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0">Dr. {{ chat.veterinario.get_full_name }}</h6>
+                                <small class="text-muted">Veterinario</small>
+                            </div>
+                        {% else %}
+                            {% if chat.cliente.foto_perfil %}
+                            <img src="{{ chat.cliente.foto_perfil.url }}" class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-user-circle fa-3x text-info me-3"></i>
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0">{{ chat.cliente.get_full_name }}</h6>
+                                <small class="text-muted">Cliente</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted d-block">{{ chat.fecha_ultimo_mensaje|timesince }} atrás</small>
+                        {% if user.rol == 'cliente' %}
+                            {% if chat.mensajes_no_leidos_cliente > 0 %}
+                            <span class="badge bg-danger mt-1">{{ chat.mensajes_no_leidos_cliente }} nuevos</span>
+                            {% endif %}
+                        {% else %}
+                            {% if chat.mensajes_no_leidos_veterinario > 0 %}
+                            <span class="badge bg-danger mt-1">{{ chat.mensajes_no_leidos_veterinario }} nuevos</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="list-group-item text-center py-5">
+                <i class="fas fa-comments fa-5x text-muted mb-3"></i>
+                <h5>No tienes chats activos</h5>
+                <p class="text-muted mb-0">
+                    {% if user.rol == 'cliente' %}
+                        Inicia un chat con un veterinario usando los botones de arriba.
+                    {% else %}
+                        Los clientes pueden iniciar chats contigo.
+                    {% endif %}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2) !important;
+}
+</style>
+{% endblock %}

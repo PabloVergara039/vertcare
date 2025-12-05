@@ -1,0 +1,203 @@
+=================================================================
+VETCARE - COMANDOS PARA INSTALAR Y EJECUTAR EL PROYECTO
+=================================================================
+
+PASO 1: PREPARAR LA BASE DE DATOS EN XAMPP
+-------------------------------------------
+1. Abrir XAMPP Control Panel
+2. Iniciar el servicio MySQL (clic en "Start")
+3. Abrir phpMyAdmin: http://localhost/phpmyadmin
+4. Clic en "Nueva" base de datos
+5. Nombre: vetcare_db
+6. Cotejamiento: utf8mb4_general_ci
+7. Clic en "Crear"
+
+PASO 2: CREAR ENTORNO VIRTUAL (OPCIONAL PERO RECOMENDADO)
+-----------------------------------------------------------
+# Abrir terminal/cmd en la carpeta VetCare
+
+# En Windows:
+python -m venv venv
+venv\Scripts\activate
+
+# En Linux/Mac:
+python3 -m venv venv
+source venv/bin/activate
+
+PASO 3: INSTALAR DEPENDENCIAS
+------------------------------
+pip install -r requirements.txt
+
+# Si hay error con pymysql, instalar manualmente:
+pip install Django==4.2.7
+pip install pymysql==1.1.0
+pip install cryptography==41.0.7
+pip install Pillow==10.1.0
+pip install djangorestframework==3.14.0
+pip install django-storages==1.14.2
+
+PASO 4: CREAR Y APLICAR MIGRACIONES
+------------------------------------
+python manage.py makemigrations
+python manage.py migrate
+
+PASO 5: CREAR SUPERUSUARIO (ADMINISTRADOR)
+-------------------------------------------
+python manage.py createsuperuser
+
+# Te pedirá:
+Username: admin
+Email: admin@vetcare.com
+RUT: 12345678-9
+Password: (escribe una contraseña segura, mínimo 8 caracteres)
+Password (again): (repite la contraseña)
+
+PASO 6: EJECUTAR EL SERVIDOR
+-----------------------------
+python manage.py runserver
+
+# El servidor se iniciará en: http://127.0.0.1:8000/
+
+PASO 7: PROBAR EL SISTEMA
+--------------------------
+1. Página de inicio: http://127.0.0.1:8000/
+2. Registro: http://127.0.0.1:8000/registro/
+3. Login: http://127.0.0.1:8000/login/
+4. Panel Admin: http://127.0.0.1:8000/admin/
+
+=================================================================
+COMANDOS ADICIONALES ÚTILES
+=================================================================
+
+# Ver migraciones aplicadas:
+python manage.py showmigrations
+
+# Ejecutar tests:
+python manage.py test
+
+# Acceder al shell de Django:
+python manage.py shell
+
+# Crear nuevas migraciones después de cambiar models.py:
+python manage.py makemigrations
+
+# Revertir todas las migraciones:
+python manage.py migrate VetCareApp zero
+
+# Recopilar archivos estáticos (para producción):
+python manage.py collectstatic
+
+=================================================================
+SOLUCIÓN DE PROBLEMAS COMUNES
+=================================================================
+
+PROBLEMA 1: Error "No module named 'pymysql'"
+SOLUCIÓN:
+pip install pymysql
+
+PROBLEMA 2: Error "Access denied for user 'root'@'localhost'"
+SOLUCIÓN:
+- Verificar que MySQL en XAMPP esté corriendo
+- Verificar que la contraseña en settings.py esté vacía ('')
+
+PROBLEMA 3: Error "Table 'vetcare_db.django_session' doesn't exist"
+SOLUCIÓN:
+python manage.py migrate
+
+PROBLEMA 4: Error al crear superusuario por el campo RUT
+SOLUCIÓN:
+- Usar formato: 12345678-9
+- Si persiste, revisar que el modelo Usuario esté bien migrado
+
+PROBLEMA 5: No se muestran los estilos CSS
+SOLUCIÓN:
+- Verificar que la carpeta static/ existe
+- Verificar STATICFILES_DIRS en settings.py
+- Hacer Ctrl+F5 para limpiar caché del navegador
+
+PROBLEMA 6: Error "RuntimeError: populate() isn't reentrant"
+SOLUCIÓN:
+- Cerrar todas las instancias del servidor
+- Reiniciar el servidor con: python manage.py runserver
+
+=================================================================
+ESTRUCTURA DE CARPETAS REQUERIDA
+=================================================================
+
+VetCare/
+│
+├── VetCare/                    (carpeta de configuración)
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── VetCareApp/                 (aplicación principal)
+│   ├── migrations/             (se crea automáticamente)
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── views.py
+│   ├── forms.py
+│   ├── urls.py
+│   └── tests.py
+│
+├── templates/                  (crear si no existe)
+│   └── VetCareApp/
+│       ├── base.html
+│       ├── index.html
+│       ├── registro.html
+│       ├── login.html
+│       └── home.html
+│
+├── static/                     (crear si no existe)
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── main.js
+│
+├── media/                      (se crea automáticamente)
+├── manage.py
+├── requirements.txt
+└── README.md
+
+=================================================================
+CREDENCIALES DE PRUEBA
+=================================================================
+
+ADMINISTRADOR (creado con createsuperuser):
+Username: admin
+Password: (la que configuraste)
+Acceso: http://127.0.0.1:8000/admin/
+
+CLIENTE (registrar en /registro/):
+- Completar formulario de registro
+- Se asigna rol 'cliente' automáticamente
+- Login automático después del registro
+
+=================================================================
+NOTAS IMPORTANTES
+=================================================================
+
+1. Mantén XAMPP ejecutándose mientras usas el sistema
+2. El servidor de desarrollo NO es para producción
+3. Los archivos media/ se crean cuando subes imágenes
+4. El panel de admin está en /admin/
+5. Para detener el servidor: Ctrl+C en la terminal
+6. Para desactivar el entorno virtual: deactivate
+
+=================================================================
+PARA PRODUCCIÓN
+=================================================================
+
+1. Cambiar DEBUG = False en settings.py
+2. Configurar ALLOWED_HOSTS
+3. Usar un servidor web real (Apache, Nginx)
+4. Configurar SECRET_KEY único
+5. Usar una base de datos robusta (PostgreSQL)
+6. Configurar archivos estáticos con collectstatic
+7. Implementar HTTPS
+
+=================================================================

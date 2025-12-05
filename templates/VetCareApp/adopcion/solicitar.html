@@ -1,0 +1,191 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Solicitar Adopción - {{ mascota.nombre }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h3><i class="fas fa-heart"></i> Solicitud de Adopción - {{ mascota.nombre }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Complete este formulario detallado. Un veterinario revisará su solicitud en 24-48 horas.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-primary">
+                            <i class="fas fa-user"></i> Datos Personales
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Edad *</label>
+                                {{ form.edad }}
+                                {% if form.edad.errors %}<div class="text-danger small">{{ form.edad.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ocupación *</label>
+                                {{ form.ocupacion }}
+                                {% if form.ocupacion.errors %}<div class="text-danger small">{{ form.ocupacion.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Teléfono de Contacto *</label>
+                                {{ form.telefono_contacto }}
+                                {% if form.telefono_contacto.errors %}<div class="text-danger small">{{ form.telefono_contacto.errors }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email de Contacto *</label>
+                                {{ form.email_contacto }}
+                                {% if form.email_contacto.errors %}<div class="text-danger small">{{ form.email_contacto.errors }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-success">
+                            <i class="fas fa-home"></i> Información de Vivienda
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Vivienda *</label>
+                                {{ form.tipo_vivienda }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Propiedad *</label>
+                                {{ form.tipo_propiedad }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    {{ form.tiene_patio }}
+                                    <label class="form-check-label">¿Tiene patio o jardín?</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tamaño de Vivienda *</label>
+                                {{ form.tamano_vivienda }}
+                                <small class="form-text text-muted">Ej: 80m², 2 dormitorios</small>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Dirección Completa *</label>
+                                {{ form.direccion_completa }}
+                            </div>
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-warning">
+                            <i class="fas fa-paw"></i> Experiencia con Mascotas
+                        </h5>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.tiene_mascotas_actuales }}
+                                <label class="form-check-label">¿Tiene mascotas actualmente?</label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción de Mascotas Actuales</label>
+                            {{ form.descripcion_mascotas_actuales }}
+                            <small class="form-text text-muted">Si marcaste "Sí", describe tus mascotas actuales</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Experiencia Previa con Mascotas *</label>
+                            {{ form.experiencia_previa }}
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-info">
+                            <i class="fas fa-users"></i> Información Familiar
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cantidad de Adultos *</label>
+                                {{ form.cantidad_adultos }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Cantidad de Niños *</label>
+                                {{ form.cantidad_ninos }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Edades de los Niños</label>
+                                {{ form.edades_ninos }}
+                                <small class="form-text text-muted">Si hay niños, indica sus edades</small>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <div class="form-check">
+                                    {{ form.todos_estan_acuerdo }}
+                                    <label class="form-check-label">¿Todos en el hogar están de acuerdo con la adopción? *</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-danger">
+                            <i class="fas fa-heart"></i> Cuidados y Motivación
+                        </h5>
+                        <div class="mb-3">
+                            <label class="form-label">¿Quién será el responsable principal? *</label>
+                            {{ form.quien_cuidara }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tiempo disponible diariamente *</label>
+                            {{ form.tiempo_disponible }}
+                            <small class="form-text text-muted">¿Cuánto tiempo podrás dedicarle a la mascota cada día?</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Presupuesto mensual estimado ($) *</label>
+                            {{ form.presupuesto_mensual }}
+                            <small class="form-text text-muted">Para comida, veterinario, etc.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Plan durante vacaciones *</label>
+                            {{ form.plan_vacaciones }}
+                            <small class="form-text text-muted">¿Qué harán con la mascota cuando se vayan de vacaciones?</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">¿Por qué desea adoptar a {{ mascota.nombre }}? *</label>
+                            {{ form.motivo_adopcion }}
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.conoce_responsabilidades }}
+                                <label class="form-check-label">¿Entiende que tener una mascota es una responsabilidad a largo plazo? *</label>
+                            </div>
+                        </div>
+
+                        <h5 class="border-bottom pb-2 mt-4 mb-3 text-secondary">
+                            <i class="fas fa-phone"></i> Referencias
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Nombre *</label>
+                                {{ form.referencia_nombre }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Teléfono *</label>
+                                {{ form.referencia_telefono }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Relación *</label>
+                                {{ form.referencia_relacion }}
+                                <small class="form-text text-muted">Ej: Amigo, familiar, veterinario</small>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning mt-4">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Importante:</strong> Toda la información será verificada. Por favor, sea honesto en sus respuestas.
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-paper-plane"></i> Enviar Solicitud de Adopción
+                            </button>
+                            <a href="{% url 'detalle_adopcion' mascota.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

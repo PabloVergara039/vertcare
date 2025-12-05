@@ -1,0 +1,61 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Verificar Código - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-header bg-info text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-shield-alt"></i> Verificar Código
+                    </h3>
+                    <p class="mb-0 mt-2">Revisa tu correo electrónico</p>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-success">
+                        <i class="fas fa-envelope-open-text"></i> Hemos enviado un código de 6 dígitos a:
+                        <br><strong>{{ email }}</strong>
+                        <br><small class="text-muted">El código es válido por 15 minutos</small>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="codigo" class="form-label">
+                                <i class="fas fa-lock"></i> Código de Verificación
+                            </label>
+                            <input type="text" class="form-control form-control-lg text-center" 
+                                   id="codigo" name="codigo" placeholder="000000" 
+                                   maxlength="6" pattern="[0-9]{6}" required
+                                   style="font-size: 2rem; letter-spacing: 0.5rem;">
+                            <small class="form-text text-muted">
+                                Ingresa el código de 6 dígitos que recibiste por email
+                            </small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-info btn-lg text-white">
+                                <i class="fas fa-check"></i> Verificar Código
+                            </button>
+                            <a href="{% url 'olvidar_contrasena' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-redo"></i> Solicitar nuevo código
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-focus y solo números
+document.getElementById('codigo').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '');
+});
+</script>
+{% endblock %}

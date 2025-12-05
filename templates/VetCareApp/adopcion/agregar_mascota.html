@@ -1,0 +1,227 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Agregar Mascota en Adopción - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-paw"></i> Agregar Mascota en Adopción
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> <strong>Información:</strong> 
+                        Esta mascota estará disponible para que los clientes puedan postular a su adopción.
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3"><i class="fas fa-id-card"></i> Información Básica</h5>
+                        
+                        <!-- Nombre -->
+                        <div class="mb-3">
+                            <label for="{{ form.nombre.id_for_label }}" class="form-label">Nombre de la Mascota *</label>
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
+                                <div class="text-danger">{{ form.nombre.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Especie y Raza -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.especie.id_for_label }}" class="form-label">Especie *</label>
+                                {{ form.especie }}
+                                {% if form.especie.errors %}
+                                    <div class="text-danger">{{ form.especie.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.raza.id_for_label }}" class="form-label">Raza</label>
+                                {{ form.raza }}
+                                {% if form.raza.errors %}
+                                    <div class="text-danger">{{ form.raza.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Sexo, Edad y Tamaño -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.sexo.id_for_label }}" class="form-label">Sexo *</label>
+                                {{ form.sexo }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.edad_aproximada.id_for_label }}" class="form-label">Edad (años)</label>
+                                {{ form.edad_aproximada }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.tamano.id_for_label }}" class="form-label">Tamaño *</label>
+                                {{ form.tamano }}
+                            </div>
+                        </div>
+
+                        <!-- Color y Peso -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.color.id_for_label }}" class="form-label">Color</label>
+                                {{ form.color }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.peso.id_for_label }}" class="form-label">Peso (kg)</label>
+                                {{ form.peso }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-3"><i class="fas fa-heart"></i> Descripción y Carácter</h5>
+
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label">Descripción General *</label>
+                            {{ form.descripcion }}
+                            <small class="text-muted">Describe las características físicas y generales</small>
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger">{{ form.descripcion.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Carácter -->
+                        <div class="mb-3">
+                            <label for="{{ form.caracter.id_for_label }}" class="form-label">Carácter y Comportamiento</label>
+                            {{ form.caracter }}
+                            <small class="text-muted">Tranquilo, juguetón, activo, tímido, etc.</small>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-3"><i class="fas fa-medkit"></i> Salud</h5>
+
+                        <!-- Características de Salud -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.vacunado }}
+                                    <label class="form-check-label" for="{{ form.vacunado.id_for_label }}">
+                                        <i class="fas fa-syringe"></i> Vacunado
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.esterilizado }}
+                                    <label class="form-check-label" for="{{ form.esterilizado.id_for_label }}">
+                                        <i class="fas fa-cut"></i> Esterilizado/Castrado
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.desparasitado }}
+                                    <label class="form-check-label" for="{{ form.desparasitado.id_for_label }}">
+                                        <i class="fas fa-pills"></i> Desparasitado
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Necesidades Especiales -->
+                        <div class="mb-3">
+                            <label for="{{ form.necesidades_especiales.id_for_label }}" class="form-label">Necesidades Especiales</label>
+                            {{ form.necesidades_especiales }}
+                            <small class="text-muted">Medicamentos, dietas especiales, cuidados específicos, etc.</small>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-3"><i class="fas fa-users"></i> Compatibilidad</h5>
+
+                        <!-- Compatibilidad -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.compatible_ninos }}
+                                    <label class="form-check-label" for="{{ form.compatible_ninos.id_for_label }}">
+                                        <i class="fas fa-child"></i> Compatible con Niños
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.compatible_perros }}
+                                    <label class="form-check-label" for="{{ form.compatible_perros.id_for_label }}">
+                                        <i class="fas fa-dog"></i> Compatible con Perros
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    {{ form.compatible_gatos }}
+                                    <label class="form-check-label" for="{{ form.compatible_gatos.id_for_label }}">
+                                        <i class="fas fa-cat"></i> Compatible con Gatos
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h5 class="mb-3"><i class="fas fa-camera"></i> Fotos</h5>
+
+                        <!-- Fotos -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.foto_principal.id_for_label }}" class="form-label">Foto Principal *</label>
+                                {{ form.foto_principal }}
+                                <small class="text-muted">Foto principal de la mascota</small>
+                                {% if form.foto_principal.errors %}
+                                    <div class="text-danger">{{ form.foto_principal.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.foto_2.id_for_label }}" class="form-label">Foto 2 (Opcional)</label>
+                                {{ form.foto_2 }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.foto_3.id_for_label }}" class="form-label">Foto 3 (Opcional)</label>
+                                {{ form.foto_3 }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'gestionar_adopciones' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> Guardar y Publicar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Ayuda -->
+            <div class="card shadow mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-lightbulb text-warning"></i> Consejos para una buena publicación
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Usa fotos claras y de buena calidad</li>
+                        <li>Describe el carácter de la mascota (tranquilo, juguetón, etc.)</li>
+                        <li>Menciona si se lleva bien con niños o otras mascotas</li>
+                        <li>Indica cualquier necesidad especial para que el adoptante esté informado</li>
+                        <li>Sé honesto sobre el comportamiento y necesidades de la mascota</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

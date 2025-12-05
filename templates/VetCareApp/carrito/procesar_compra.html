@@ -1,0 +1,123 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Procesar Compra - VetCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4"><i class="fas fa-cash-register"></i> Finalizar Compra</h1>
+
+    <div class="row">
+        <!-- Formulario de compra -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Información de Facturación</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="formCompra">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-file-invoice"></i> Tipo de Documento *</label>
+                            <select name="tipo_documento" class="form-select" required>
+                                <option value="boleta" selected>Boleta</option>
+                                <option value="factura">Factura</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-credit-card"></i> Método de Pago *</label>
+                            <select name="metodo_pago" class="form-select" required>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="tarjeta" selected>Tarjeta de Crédito/Débito</option>
+                                <option value="transferencia">Transferencia Bancaria</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-comment"></i> Observaciones (opcional)</label>
+                            <textarea name="observaciones" class="form-control" rows="3" 
+                                      placeholder="Ingrese cualquier comentario adicional..."></textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Datos del comprador:</strong><br>
+                            {{ user.get_full_name }}<br>
+                            RUT: {{ user.rut }}<br>
+                            Email: {{ user.email }}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle"></i> Confirmar Compra
+                            </button>
+                            <a href="{% url 'ver_carrito' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver al Carrito
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen del pedido -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Resumen del Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Productos -->
+                    <h6 class="mb-3">Productos:</h6>
+                    <div class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                        {% for item in carrito.items.all %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <div class="flex-grow-1">
+                                <strong>{{ item.producto.nombre }}</strong>
+                                <br>
+                                <small class="text-muted">x{{ item.cantidad }} unidades</small>
+                            </div>
+                            <div class="text-end">
+                                <strong>${{ item.get_subtotal|floatformat:0 }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Cálculos -->
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>${{ subtotal|floatformat:0 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>IVA (19%):</span>
+                        <strong>${{ iva|floatformat:0 }}</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Total a Pagar:</h5>
+                        <h5 class="text-success">${{ total|floatformat:0 }}</h5>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <small>Al confirmar, el stock se actualizará automáticamente y la compra se registrará en tu historial.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('formCompra').addEventListener('submit', function(e) {
+    // Confirmar antes de procesar
+    if (!confirm('¿Confirmar la compra por ${{ total|floatformat:0 }}?')) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

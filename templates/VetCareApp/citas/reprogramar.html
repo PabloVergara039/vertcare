@@ -1,0 +1,93 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}Reprogramar Cita - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0"><i class="fas fa-calendar-alt"></i> Reprogramar Cita</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Información de la cita actual -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Cita Actual</h5>
+                        <p class="mb-1"><strong>Mascota:</strong> {{ cita.mascota.nombre }}</p>
+                        <p class="mb-1"><strong>Fecha:</strong> {{ cita.fecha_hora|date:"d/m/Y" }}</p>
+                        <p class="mb-1"><strong>Hora:</strong> {{ cita.fecha_hora|date:"H:i" }}</p>
+                        <p class="mb-1"><strong>Veterinario:</strong> {{ cita.veterinario.get_full_name }}</p>
+                        <p class="mb-0"><strong>Motivo:</strong> {{ cita.motivo }}</p>
+                    </div>
+
+                    <!-- Formulario de reprogramación -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Importante:</strong> La nueva fecha debe ser al menos 6 horas en el futuro.
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nueva_fecha" class="form-label">Nueva Fecha *</label>
+                            <input type="date" 
+                                   class="form-control" 
+                                   id="nueva_fecha" 
+                                   name="nueva_fecha" 
+                                   value="{{ fecha_sugerida }}"
+                                   min="{{ fecha_minima|date:'Y-m-d' }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nueva_hora" class="form-label">Nueva Hora *</label>
+                            <input type="time" 
+                                   class="form-control" 
+                                   id="nueva_hora" 
+                                   name="nueva_hora" 
+                                   value="{{ hora_sugerida }}"
+                                   step="1800"
+                                   required>
+                            <small class="text-muted">Horarios disponibles de 09:00 a 18:00</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="motivo_reprogramacion" class="form-label">Motivo de la Reprogramación (Opcional)</label>
+                            <textarea class="form-control" 
+                                      id="motivo_reprogramacion" 
+                                      name="motivo_reprogramacion" 
+                                      rows="3"
+                                      placeholder="Ej: Tengo un compromiso importante ese día..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'mis_citas' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-calendar-check"></i> Reprogramar Cita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validar que la hora esté en horario de atención
+document.querySelector('form').addEventListener('submit', function(e) {
+    const hora = document.getElementById('nueva_hora').value;
+    const [hours, minutes] = hora.split(':').map(Number);
+    
+    if (hours < 9 || hours >= 18) {
+        e.preventDefault();
+        alert('La hora debe estar entre 09:00 y 18:00');
+        return false;
+    }
+});
+</script>
+{% endblock %}

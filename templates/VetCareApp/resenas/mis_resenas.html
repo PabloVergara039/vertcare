@@ -1,0 +1,76 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}Mis Reseñas - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-star"></i> Mis Reseñas</h2>
+        <a href="{% url 'mis_citas' %}" class="btn btn-primary">
+            <i class="fas fa-calendar"></i> Mis Citas
+        </a>
+    </div>
+
+    {% if resenas %}
+        <div class="row">
+            {% for resena in resenas %}
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">Dr./Dra. {{ resena.veterinario.get_full_name }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> {{ resena.fecha_creacion|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                            <div class="text-warning fs-5">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= resena.calificacion %}
+                                        ⭐
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>Cita:</strong></p>
+                        <ul class="list-unstyled small text-muted mb-3">
+                            <li><i class="fas fa-paw"></i> Mascota: {{ resena.cita.mascota.nombre }}</li>
+                            <li><i class="fas fa-calendar"></i> Fecha: {{ resena.cita.fecha_hora|date:"d/m/Y" }}</li>
+                            <li><i class="fas fa-stethoscope"></i> Servicio: {{ resena.cita.servicio.nombre }}</li>
+                        </ul>
+                        
+                        <p class="mb-0"><strong>Tu comentario:</strong></p>
+                        <p class="text-muted">{{ resena.comentario }}</p>
+                        
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="{% url 'editar_resena' resena.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <a href="{% url 'eliminar_resena' resena.id %}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </a>
+                            <a href="{% url 'ver_resenas' resena.veterinario.id %}" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye"></i> Ver público
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>No has dejado reseñas aún.</strong>
+            <p class="mb-0 mt-2">
+                Después de completar una cita, podrás dejar tu reseña sobre el servicio recibido.
+                <a href="{% url 'mis_citas' %}">Ver mis citas</a>
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

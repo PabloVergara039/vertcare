@@ -1,0 +1,78 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}Veterinarios - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="fas fa-user-md"></i> Nuestros Veterinarios</h2>
+    <p class="text-muted mb-4">Conoce a nuestro equipo y las experiencias de nuestros clientes</p>
+
+    <div class="row">
+        {% for item in veterinarios_con_stats %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    {% if item.veterinario.foto_perfil %}
+                    <img src="{{ item.veterinario.foto_perfil.url }}" 
+                         alt="{{ item.veterinario.get_full_name }}" 
+                         class="rounded-circle mb-3"
+                         width="120"
+                         height="120"
+                         style="object-fit: cover;">
+                    {% else %}
+                    <div class="bg-primary text-white rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
+                         style="width: 120px; height: 120px;">
+                        <i class="fas fa-user-md fa-3x"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <h5 class="card-title mb-2">{{ item.veterinario.get_full_name }}</h5>
+                    
+                    <div class="mb-2">
+                        {% if item.total_resenas > 0 %}
+                        <div class="text-warning fs-5">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= item.promedio %}
+                                    ⭐
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">
+                            {{ item.promedio }} ({{ item.total_resenas }} reseña{{ item.total_resenas|pluralize }})
+                        </small>
+                        {% else %}
+                        <div class="text-muted fs-6">☆☆☆☆☆</div>
+                        <small class="text-muted">Sin reseñas aún</small>
+                        {% endif %}
+                    </div>
+                    
+                    {% if item.veterinario.email %}
+                    <p class="small text-muted mb-1">
+                        <i class="fas fa-envelope"></i> {{ item.veterinario.email }}
+                    </p>
+                    {% endif %}
+                    
+                    {% if item.veterinario.telefono %}
+                    <p class="small text-muted mb-3">
+                        <i class="fas fa-phone"></i> {{ item.veterinario.telefono }}
+                    </p>
+                    {% endif %}
+                    
+                    <a href="{% url 'ver_resenas' item.veterinario.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-comments"></i> Ver Reseñas
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No hay veterinarios registrados en este momento.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

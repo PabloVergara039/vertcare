@@ -1,0 +1,174 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - VetCare{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Título -->
+            <h2 class="mb-4 text-center">
+                <i class="fas fa-shopping-cart"></i> Finalizar Compra
+            </h2>
+
+            <!-- Resumen del pedido -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-box"></i> Resumen del Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            {% if producto.foto %}
+                                <img src="{{ producto.foto.url }}" class="img-fluid rounded" alt="{{ producto.nombre }}">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 100px;">
+                                    <i class="fas fa-box fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <h5>{{ producto.nombre }}</h5>
+                            <p class="text-muted mb-2">{{ producto.descripcion|truncatewords:20 }}</p>
+                            <p class="mb-1"><strong>Cantidad:</strong> {{ cantidad }} unidad{{ cantidad|pluralize:"es" }}</p>
+                            <p class="mb-1"><strong>Precio unitario:</strong> ${{ producto.precio_venta|floatformat:0 }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Totales -->
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Subtotal:</td>
+                                    <td class="text-end">${{ subtotal|floatformat:0 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>IVA (19%):</td>
+                                    <td class="text-end">${{ iva|floatformat:0 }}</td>
+                                </tr>
+                                <tr class="table-primary">
+                                    <td><strong>TOTAL:</strong></td>
+                                    <td class="text-end"><strong>${{ total|floatformat:0 }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de compra -->
+            <form method="POST">
+                {% csrf_token %}
+                
+                <!-- Tipo de documento -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-file-invoice"></i> Tipo de Documento</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Selecciona el tipo de documento tributario:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="tipo_documento" id="boleta" value="boleta" checked required>
+                                    <label class="form-check-label w-100" for="boleta" style="cursor: pointer;">
+                                        <strong><i class="fas fa-receipt"></i> Boleta</strong>
+                                        <small class="d-block text-muted">Para personas naturales</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="tipo_documento" id="factura" value="factura" required>
+                                    <label class="form-check-label w-100" for="factura" style="cursor: pointer;">
+                                        <strong><i class="fas fa-file-invoice-dollar"></i> Factura</strong>
+                                        <small class="d-block text-muted">Para empresas</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Método de pago -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-credit-card"></i> Método de Pago</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted">Selecciona cómo deseas pagar:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="tarjeta" value="tarjeta" checked required>
+                                    <label class="form-check-label w-100" for="tarjeta" style="cursor: pointer;">
+                                        <strong><i class="fas fa-credit-card"></i> Tarjeta</strong>
+                                        <small class="d-block text-muted">Crédito o Débito</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="transferencia" required>
+                                    <label class="form-check-label w-100" for="transferencia" style="cursor: pointer;">
+                                        <strong><i class="fas fa-exchange-alt"></i> Transferencia</strong>
+                                        <small class="d-block text-muted">Bancaria</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check p-3 border rounded">
+                                    <input class="form-check-input" type="radio" name="metodo_pago" id="efectivo" value="efectivo" required>
+                                    <label class="form-check-label w-100" for="efectivo" style="cursor: pointer;">
+                                        <strong><i class="fas fa-money-bill-wave"></i> Efectivo</strong>
+                                        <small class="d-block text-muted">En tienda</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información adicional -->
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> <strong>Importante:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Recibirás el {{ '<span id="doc-tipo">boleta</span>' }} en tu email: <strong>{{ user.email }}</strong></li>
+                        <li>El documento incluirá un código QR para verificar el pago</li>
+                        <li>También podrás descargar el PDF desde tu perfil</li>
+                    </ul>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'tienda' %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="fas fa-arrow-left"></i> Volver a la Tienda
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-check-circle"></i> Confirmar Compra
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Actualizar texto dinámicamente según tipo de documento seleccionado
+document.querySelectorAll('input[name="tipo_documento"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const docTipo = this.value === 'boleta' ? 'boleta' : 'factura';
+        document.getElementById('doc-tipo').textContent = docTipo;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,345 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║            VETCARE - GUÍA VISUAL DE LA INTERFAZ                   ║
+║        Descripción de cómo se verá cada página del sistema       ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+
+🏠 PÁGINA DE INICIO (/) - index.html
+═══════════════════════════════════════════════════════════════════
+
+[HERO SECTION]
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│  ╔════════════════════════════════════════════════════════╗    │
+│  ║  NAVBAR (Violeta)                                      ║    │
+│  ║  🐾 VetCare    [Inicio] [Iniciar Sesión] [Registrarse]║    │
+│  ╚════════════════════════════════════════════════════════╝    │
+│                                                                 │
+│  ┌─────────────────────────┬─────────────────────────────┐   │
+│  │                         │                             │   │
+│  │  Bienvenido a           │    [Imagen de mascota]      │   │
+│  │  VetCare                │    (cachorro adorable)      │   │
+│  │                         │                             │   │
+│  │  El mejor sistema de    │                             │   │
+│  │  gestión veterinaria    │                             │   │
+│  │                         │                             │   │
+│  │  [Registrarse] [Login]  │                             │   │
+│  └─────────────────────────┴─────────────────────────────┘   │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+[SERVICIOS - Fondo gris claro]
+┌─────────────────────────────────────────────────────────────────┐
+│                   Nuestros Servicios                            │
+│                                                                 │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐                    │
+│  │    🩺    │  │    💉    │  │   📅     │                    │
+│  │ Consultas│  │Vacunación│  │  Citas   │                    │
+│  │  Card 1  │  │  Card 2  │  │  Card 3  │                    │
+│  └──────────┘  └──────────┘  └──────────┘                    │
+│                                                                 │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐                    │
+│  │    📄    │  │    ✂️    │  │   🛒     │                    │
+│  │Historial │  │Peluquería│  │  Tienda  │                    │
+│  │  Card 4  │  │  Card 5  │  │  Card 6  │                    │
+│  └──────────┘  └──────────┘  └──────────┘                    │
+└─────────────────────────────────────────────────────────────────┘
+
+[CALL TO ACTION - Fondo violeta]
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│              ¿Listo para comenzar?                              │
+│                                                                 │
+│    Únete a nuestra comunidad y brinda el mejor cuidado         │
+│                  a tu mascota                                   │
+│                                                                 │
+│              [🐾 Registrarse Ahora]                             │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+[FOOTER - Fondo oscuro, texto blanco]
+
+
+📝 PÁGINA DE REGISTRO (/registro/) - registro.html
+═══════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│          ┌────────────────────────────────────┐                │
+│          │                                    │                │
+│          │  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓  │                │
+│          │  ┃ 👤 Registro de Cliente    ┃  │ (Cabecera      │
+│          │  ┃ Crea tu cuenta en VetCare ┃  │  violeta)      │
+│          │  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  │                │
+│          │                                    │                │
+│          │  🔒 Información de Cuenta          │                │
+│          │  ┌────────────────────────────┐   │                │
+│          │  │ Nombre de Usuario         │   │                │
+│          │  └────────────────────────────┘   │                │
+│          │  ┌──────────────┐ ┌─────────┐    │                │
+│          │  │ Contraseña   │ │Confirmar│    │                │
+│          │  └──────────────┘ └─────────┘    │                │
+│          │                                    │                │
+│          │  👤 Información Personal           │                │
+│          │  ┌──────────────┐ ┌─────────┐    │                │
+│          │  │ Nombres      │ │Apellidos│    │                │
+│          │  └──────────────┘ └─────────┘    │                │
+│          │  ┌────────────────────────────┐   │                │
+│          │  │ Email                      │   │                │
+│          │  └────────────────────────────┘   │                │
+│          │  ┌──────────────┐ ┌─────────┐    │                │
+│          │  │ RUT          │ │Teléfono │    │                │
+│          │  └──────────────┘ └─────────┘    │                │
+│          │  ┌────────────────────────────┐   │                │
+│          │  │ Fecha de Nacimiento        │   │                │
+│          │  └────────────────────────────┘   │                │
+│          │  ┌────────────────────────────┐   │                │
+│          │  │ Dirección (opcional)       │   │                │
+│          │  │                            │   │                │
+│          │  └────────────────────────────┘   │                │
+│          │                                    │                │
+│          │   ┏━━━━━━━━━━━━━━━━━━━━━━━━┓     │                │
+│          │   ┃  ✓ Registrarse         ┃     │ (Botón grande  │
+│          │   ┗━━━━━━━━━━━━━━━━━━━━━━━━┛     │  violeta)      │
+│          │                                    │                │
+│          │  ¿Ya tienes cuenta? Inicia Sesión │                │
+│          └────────────────────────────────────┘                │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+
+🔐 PÁGINA DE LOGIN (/login/) - login.html
+═══════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                 │
+│              ┌──────────────────────────┐                      │
+│              │                          │                      │
+│              │  ┏━━━━━━━━━━━━━━━━━━┓  │                      │
+│              │  ┃ 🔓 Iniciar Sesión┃  │ (Cabecera violeta)  │
+│              │  ┃ Accede a VetCare ┃  │                      │
+│              │  ┗━━━━━━━━━━━━━━━━━━┛  │                      │
+│              │                          │                      │
+│              │  👤 Usuario               │                      │
+│              │  ┌────────────────────┐ │                      │
+│              │  │                    │ │                      │
+│              │  └────────────────────┘ │                      │
+│              │                          │                      │
+│              │  🔒 Contraseña           │                      │
+│              │  ┌────────────────────┐ │                      │
+│              │  │ ••••••••••••••     │ │                      │
+│              │  └────────────────────┘ │                      │
+│              │                          │                      │
+│              │  ☑ Recordarme           │                      │
+│              │                          │                      │
+│              │  ┏━━━━━━━━━━━━━━━━━━┓  │                      │
+│              │  ┃   Ingresar       ┃  │ (Botón violeta)     │
+│              │  ┗━━━━━━━━━━━━━━━━━━┛  │                      │
+│              │                          │                      │
+│              │  ¿Olvidaste contraseña? │                      │
+│              │                          │                      │
+│              │  ¿No tienes cuenta?     │                      │
+│              │  Regístrate aquí        │                      │
+│              └──────────────────────────┘                      │
+│                                                                 │
+│       🛡️ Tu información está segura con nosotros               │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+
+🏡 DASHBOARD (/home/) - home.html
+═══════════════════════════════════════════════════════════════════
+
+[NAVBAR - igual que antes, ahora con menú de usuario]
+┌─────────────────────────────────────────────────────────────────┐
+│ 🐾 VetCare    [Inicio] [👤 Juan Pérez ▼]  [Cerrar Sesión]    │
+└─────────────────────────────────────────────────────────────────┘
+
+[BIENVENIDA - Fondo gradiente violeta]
+┌─────────────────────────────────────────────────────────────────┐
+│  🐾 ¡Bienvenido, Juan!                                          │
+│  Rol: Cliente | Última conexión: 03/11/2024 10:30             │
+└─────────────────────────────────────────────────────────────────┘
+
+[ESTADÍSTICAS RÁPIDAS]
+┌──────────┬──────────┬──────────┬──────────┐
+│    🐕    │    ✅    │    💉    │    📄    │
+│    0     │    0     │    0     │    0     │
+│ Mascotas │  Citas   │ Vacunas  │Historiales│
+└──────────┴──────────┴──────────┴──────────┘
+
+[CONTENIDO PRINCIPAL]
+┌─────────────────────────────────┬─────────────────────┐
+│                                 │                     │
+│  ⚡ Acciones Rápidas            │  📅 Próximas Citas  │
+│  ┌─────┬─────┬─────┐           │                     │
+│  │  +  │  📅 │  📄 │           │  No hay citas       │
+│  │Masc.│Cita │Hist.│           │  programadas        │
+│  └─────┴─────┴─────┘           │                     │
+│  ┌─────┬─────┬─────┐           │  [+ Agendar Cita]   │
+│  │  💉 │  🛒 │  👤 │           │                     │
+│  │Vacun│Tiend│Perfil│           │                     │
+│  └─────┴─────┴─────┘           ├─────────────────────┤
+│                                 │                     │
+│  ⏱️ Actividad Reciente          │  💡 Consejos        │
+│  ┌───────────────────────────┐ │                     │
+│  │ ℹ️ No hay actividad       │ │  ✅ Hidratación     │
+│  │   reciente para mostrar   │ │  ✅ Ejercicio       │
+│  └───────────────────────────┘ │  ✅ Control Vet.    │
+│                                 │                     │
+└─────────────────────────────────┴─────────────────────┘
+
+
+🔧 PANEL DE ADMINISTRACIÓN (/admin/)
+═══════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────┐
+│  Django administration                                          │
+│                                                                 │
+│  ┌────────────────────────────────────────────────────────┐   │
+│  │ VETCAREAPP                                             │   │
+│  │                                                        │   │
+│  │  Usuarios ............................ [+ Agregar]    │   │
+│  │  Mascotas ............................ [+ Agregar]    │   │
+│  │  Servicios ........................... [+ Agregar]    │   │
+│  │  Citas ............................... [+ Agregar]    │   │
+│  │  Historiales Médicos ................. [+ Agregar]    │   │
+│  │  Vacunas ............................. [+ Agregar]    │   │
+│  │  Productos de Inventario ............. [+ Agregar]    │   │
+│  │  Ventas .............................. [+ Agregar]    │   │
+│  │  Detalles de Ventas .................. [+ Agregar]    │   │
+│  │                                                        │   │
+│  └────────────────────────────────────────────────────────┘   │
+│                                                                 │
+│  ┌────────────────────────────────────────────────────────┐   │
+│  │ AUTHENTICATION AND AUTHORIZATION                       │   │
+│  │                                                        │   │
+│  │  Groups .............................. [+ Agregar]    │   │
+│  │  Permissions ......................... [+ Agregar]    │   │
+│  │                                                        │   │
+│  └────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+
+
+🎨 CARACTERÍSTICAS VISUALES
+═══════════════════════════════════════════════════════════════════
+
+COLORES:
+──────────
+• Primary: Violeta (#667eea) → Azul (#764ba2) (gradiente)
+• Success: Verde (#28a745)
+• Warning: Amarillo (#ffc107)
+• Danger: Rojo (#dc3545)
+• Info: Azul claro (#17a2b8)
+• Light: Gris claro (#f8f9fa)
+• Dark: Gris oscuro (#343a40)
+
+TIPOGRAFÍA:
+────────────
+• Fuente principal: Poppins (Google Fonts)
+• Títulos: 600-700 weight
+• Texto: 400 weight
+• Responsive y legible
+
+COMPONENTES:
+─────────────
+✓ Navbar sticky (se queda arriba al scrollear)
+✓ Cards con sombras y hover effects
+✓ Botones con animaciones suaves
+✓ Forms con validación visual
+✓ Alerts con auto-close
+✓ Footer fijo al final
+✓ Iconos de Font Awesome
+✓ Grid responsive de Bootstrap
+
+ANIMACIONES:
+─────────────
+• Fade in para secciones
+• Hover effects en cards
+• Transiciones suaves en botones
+• Loading spinners
+• Mensajes que desaparecen
+
+RESPONSIVE:
+────────────
+📱 Móvil (< 768px): Columna única, menú colapsable
+💻 Tablet (768-992px): 2 columnas
+🖥️ Desktop (> 992px): 3-4 columnas, sidebar
+
+
+📐 LAYOUT GENERAL
+═══════════════════════════════════════════════════════════════════
+
+Todas las páginas siguen esta estructura:
+
+┌─────────────────────────────────────────────────────────────────┐
+│ NAVBAR (Fondo violeta, 60px altura)                            │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│ MENSAJES (si hay) ───────────────────────────────────────      │
+│ ✓ Success │ ℹ️ Info │ ⚠️ Warning │ ❌ Error                   │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│                                                                 │
+│                 CONTENIDO PRINCIPAL                             │
+│                 (Varía según página)                            │
+│                                                                 │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│ FOOTER (Fondo oscuro, texto blanco)                            │
+│ © 2024 VetCare - 🐾 Cuidando de tus mascotas con amor          │
+└─────────────────────────────────────────────────────────────────┘
+
+
+💡 INTERACTIVIDAD
+═══════════════════════════════════════════════════════════════════
+
+VALIDACIONES EN VIVO:
+──────────────────────
+• RUT: Se formatea automáticamente (12345678-9)
+• Email: Valida formato en tiempo real
+• Contraseña: Muestra requisitos
+• Campos requeridos: Marca en rojo si vacíos
+
+EFECTOS HOVER:
+───────────────
+• Cards: Se elevan ligeramente
+• Botones: Cambian de color
+• Links: Subrayado aparece
+• Iconos: Rotan o crecen
+
+MENSAJES:
+──────────
+• Aparecen en la parte superior
+• Se cierran automáticamente en 5s
+• Botón de cierre manual (X)
+• Coloreados según tipo
+
+NAVEGACIÓN:
+────────────
+• Navbar fijo en la parte superior
+• Links activos marcados
+• Dropdown para perfil de usuario
+• Breadcrumbs en admin
+
+
+🎯 EXPERIENCIA DE USUARIO
+═══════════════════════════════════════════════════════════════════
+
+✓ Intuitivo: Navegación clara y lógica
+✓ Rápido: Carga instantánea de páginas
+✓ Responsive: Funciona en todos los dispositivos
+✓ Accesible: Colores contrastados, textos legibles
+✓ Moderno: Diseño actual y atractivo
+✓ Profesional: Aspecto serio y confiable
+✓ Amigable: Iconos y mensajes claros
+
+
+═══════════════════════════════════════════════════════════════════
+
+¡Este es el aspecto visual profesional que tendrá tu sistema VetCare!
+
+Diseño moderno, intuitivo y completamente funcional 🚀
+
+═══════════════════════════════════════════════════════════════════

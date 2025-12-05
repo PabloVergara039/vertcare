@@ -1,0 +1,112 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Nueva Contraseña - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-key"></i> Nueva Contraseña
+                    </h3>
+                    <p class="mb-0 mt-2">Ingresa tu nueva contraseña</p>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Tu contraseña debe tener al menos 8 caracteres
+                    </div>
+                    
+                    <form method="POST" id="passwordForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="password1" class="form-label">
+                                <i class="fas fa-lock"></i> Nueva Contraseña
+                            </label>
+                            <input type="password" class="form-control form-control-lg" 
+                                   id="password1" name="password1" 
+                                   minlength="8" required>
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div id="passwordStrength" class="progress-bar" role="progressbar"></div>
+                            </div>
+                            <small id="strengthText" class="form-text"></small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password2" class="form-label">
+                                <i class="fas fa-lock"></i> Confirmar Contraseña
+                            </label>
+                            <input type="password" class="form-control form-control-lg" 
+                                   id="password2" name="password2" 
+                                   minlength="8" required>
+                            <small id="matchText" class="form-text"></small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg" id="submitBtn" disabled>
+                                <i class="fas fa-check"></i> Cambiar Contraseña
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const password1 = document.getElementById('password1');
+const password2 = document.getElementById('password2');
+const strengthBar = document.getElementById('passwordStrength');
+const strengthText = document.getElementById('strengthText');
+const matchText = document.getElementById('matchText');
+const submitBtn = document.getElementById('submitBtn');
+
+password1.addEventListener('input', function() {
+    const value = this.value;
+    let strength = 0;
+    
+    if (value.length >= 8) strength += 25;
+    if (value.match(/[a-z]/)) strength += 25;
+    if (value.match(/[A-Z]/)) strength += 25;
+    if (value.match(/[0-9]/)) strength += 25;
+    
+    strengthBar.style.width = strength + '%';
+    
+    if (strength < 50) {
+        strengthBar.className = 'progress-bar bg-danger';
+        strengthText.textContent = 'Débil';
+        strengthText.className = 'form-text text-danger';
+    } else if (strength < 75) {
+        strengthBar.className = 'progress-bar bg-warning';
+        strengthText.textContent = 'Media';
+        strengthText.className = 'form-text text-warning';
+    } else {
+        strengthBar.className = 'progress-bar bg-success';
+        strengthText.textContent = 'Fuerte';
+        strengthText.className = 'form-text text-success';
+    }
+    
+    checkMatch();
+});
+
+password2.addEventListener('input', checkMatch);
+
+function checkMatch() {
+    if (password2.value.length > 0) {
+        if (password1.value === password2.value && password1.value.length >= 8) {
+            matchText.textContent = '✓ Las contraseñas coinciden';
+            matchText.className = 'form-text text-success';
+            submitBtn.disabled = false;
+        } else {
+            matchText.textContent = '✗ Las contraseñas no coinciden';
+            matchText.className = 'form-text text-danger';
+            submitBtn.disabled = true;
+        }
+    }
+}
+</script>
+{% endblock %}

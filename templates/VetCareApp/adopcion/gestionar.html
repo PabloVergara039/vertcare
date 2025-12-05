@@ -1,0 +1,244 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Gestionar Adopciones - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-paw"></i> Gestionar Mascotas en Adopción</h2>
+        <a href="{% url 'agregar_mascota_adopcion' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Agregar Nueva Mascota
+        </a>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-paw fa-3x text-primary mb-2"></i>
+                    <h3 class="mb-0">{{ mascotas.count }}</h3>
+                    <p class="text-muted mb-0">Mascotas en Adopción</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-3x text-warning mb-2"></i>
+                    <h3 class="mb-0">{{ solicitudes_pendientes }}</h3>
+                    <p class="text-muted mb-0">Solicitudes Pendientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-heart fa-3x text-success mb-2"></i>
+                    <h3 class="mb-0">{{ adoptadas }}</h3>
+                    <p class="text-muted mb-0">Adoptadas Exitosamente</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="adopcionTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="mascotas-tab" data-bs-toggle="tab" data-bs-target="#mascotas" type="button">
+                <i class="fas fa-paw"></i> Mascotas Disponibles
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="solicitudes-tab" data-bs-toggle="tab" data-bs-target="#solicitudes" type="button">
+                <i class="fas fa-envelope"></i> Solicitudes 
+                {% if solicitudes_pendientes > 0 %}
+                <span class="badge bg-warning">{{ solicitudes_pendientes }}</span>
+                {% endif %}
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="adoptadas-tab" data-bs-toggle="tab" data-bs-target="#adoptadas" type="button">
+                <i class="fas fa-check-circle"></i> Adoptadas
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="adopcionTabsContent">
+        <!-- Tab: Mascotas Disponibles -->
+        <div class="tab-pane fade show active" id="mascotas" role="tabpanel">
+            <div class="row">
+                {% for mascota in mascotas %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm hover-card">
+                        {% if mascota.foto_principal %}
+                        <img src="{{ mascota.foto_principal.url }}" class="card-img-top" alt="{{ mascota.nombre }}" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-paw fa-5x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ mascota.nombre }}</h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-{{ mascota.especie|lower }}"></i> {{ mascota.get_especie_display }} - 
+                                    {{ mascota.get_sexo_display }} - 
+                                    {{ mascota.get_tamano_display }}
+                                </small>
+                            </p>
+                            <p class="card-text">{{ mascota.descripcion|truncatewords:15 }}</p>
+                            
+                            <!-- Badges -->
+                            <div class="mb-2">
+                                {% if mascota.vacunado %}
+                                <span class="badge bg-success">Vacunado</span>
+                                {% endif %}
+                                {% if mascota.esterilizado %}
+                                <span class="badge bg-info">Esterilizado</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Estado -->
+                            <p class="mb-2">
+                                <strong>Estado:</strong> 
+                                <span class="badge bg-{{ mascota.estado_color }}">{{ mascota.get_estado_display }}</span>
+                            </p>
+                            
+                            <!-- Solicitudes -->
+                            <p class="mb-2">
+                                <i class="fas fa-envelope"></i> 
+                                <strong>{{ mascota.solicitudes.count }} solicitudes</strong>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'detalle_adopcion' mascota.id %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> Ver Detalle
+                                </a>
+                                <a href="{% url 'editar_mascota_adopcion' mascota.id %}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-3x mb-3"></i>
+                        <h5>No hay mascotas en adopción</h5>
+                        <p>Agrega tu primera mascota haciendo clic en el botón "Agregar Nueva Mascota"</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tab: Solicitudes -->
+        <div class="tab-pane fade" id="solicitudes" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Mascota</th>
+                            <th>Solicitante</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for solicitud in solicitudes %}
+                        <tr>
+                            <td>{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</td>
+                            <td>
+                                <strong>{{ solicitud.mascota.nombre }}</strong><br>
+                                <small class="text-muted">{{ solicitud.mascota.get_especie_display }}</small>
+                            </td>
+                            <td>
+                                {{ solicitud.solicitante.get_full_name }}<br>
+                                <small class="text-muted">{{ solicitud.telefono_contacto }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ solicitud.estado_color }}">
+                                    {{ solicitud.get_estado_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'revisar_solicitud_adopcion' solicitud.id %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i> Ver y Decidir
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                <i class="fas fa-inbox text-muted fa-3x mb-3"></i>
+                                <p>No hay solicitudes de adopción</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Adoptadas -->
+        <div class="tab-pane fade" id="adoptadas" role="tabpanel">
+            <div class="row">
+                {% for mascota in mascotas_adoptadas %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        {% if mascota.foto_principal %}
+                        <img src="{{ mascota.foto_principal.url }}" class="card-img-top" alt="{{ mascota.nombre }}" style="height: 250px; object-fit: cover; opacity: 0.8;">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px; opacity: 0.8;">
+                            <i class="fas fa-paw fa-5x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                {{ mascota.nombre }}
+                                <i class="fas fa-heart text-success"></i>
+                            </h5>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-{{ mascota.especie|lower }}"></i> {{ mascota.get_especie_display }}
+                                </small>
+                            </p>
+                            <p class="mb-1">
+                                <strong>Adoptado por:</strong> 
+                                {{ mascota.adoptante.get_full_name }}
+                            </p>
+                            <p class="mb-0">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> {{ mascota.fecha_adopcion|date:"d/m/Y" }}
+                                </small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-heart text-muted fa-3x mb-3"></i>
+                        <p>Aún no hay mascotas adoptadas</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card {
+    transition: transform 0.3s ease;
+}
+.hover-card:hover {
+    transform: translateY(-5px);
+}
+</style>
+{% endblock %}

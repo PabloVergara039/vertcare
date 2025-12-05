@@ -1,0 +1,172 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+{% load vetcare_filters %}
+
+{% block title %}Editar Producto - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit"></i> Editar Producto: {{ producto.nombre }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Código (no editable) -->
+                            <div class="col-md-6 mb-3">
+                                <label for="codigo" class="form-label">Código del Producto</label>
+                                <input type="text" class="form-control" value="{{ producto.codigo }}" disabled>
+                                <small class="text-muted">El código no se puede modificar</small>
+                            </div>
+                            
+                            <!-- Nombre -->
+                            <div class="col-md-6 mb-3">
+                                <label for="nombre" class="form-label">Nombre del Producto *</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" 
+                                       value="{{ producto.nombre }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción *</label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" 
+                                      rows="3" required>{{ producto.descripcion }}</textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Categoría -->
+                            <div class="col-md-6 mb-3">
+                                <label for="categoria" class="form-label">Categoría *</label>
+                                <select class="form-select" id="categoria" name="categoria" required>
+                                    {% for codigo, nombre in categorias %}
+                                    <option value="{{ codigo }}" {% if producto.categoria == codigo %}selected{% endif %}>
+                                        {{ nombre }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Marca -->
+                            <div class="col-md-6 mb-3">
+                                <label for="marca" class="form-label">Marca</label>
+                                <input type="text" class="form-control" id="marca" name="marca"
+                                       value="{{ producto.marca }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Precio Compra -->
+                            <div class="col-md-6 mb-3">
+                                <label for="precio_compra" class="form-label">Precio de Compra *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="precio_compra" name="precio_compra" 
+                                           min="0" step="1" value="{{ producto.precio_compra }}" required>
+                                </div>
+                                <small class="text-muted">Actual: {{ producto.precio_compra|precio_chileno }}</small>
+                            </div>
+                            
+                            <!-- Precio Venta -->
+                            <div class="col-md-6 mb-3">
+                                <label for="precio_venta" class="form-label">Precio de Venta *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="precio_venta" name="precio_venta" 
+                                           min="0" step="1" value="{{ producto.precio_venta }}" required>
+                                </div>
+                                <small class="text-muted">Actual: {{ producto.precio_venta|precio_chileno }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Stock -->
+                            <div class="col-md-6 mb-3">
+                                <label for="stock" class="form-label">Stock Actual *</label>
+                                <input type="number" class="form-control" id="stock" name="stock" 
+                                       min="0" value="{{ producto.stock }}" required>
+                                {% if producto.necesita_reposicion %}
+                                <small class="text-danger">
+                                    <i class="fas fa-exclamation-triangle"></i> Stock bajo - Necesita reposición
+                                </small>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Stock Mínimo -->
+                            <div class="col-md-6 mb-3">
+                                <label for="stock_minimo" class="form-label">Stock Mínimo</label>
+                                <input type="number" class="form-control" id="stock_minimo" name="stock_minimo" 
+                                       min="0" value="{{ producto.stock_minimo }}">
+                            </div>
+                        </div>
+                        
+                        <!-- Proveedor -->
+                        <div class="mb-3">
+                            <label for="proveedor" class="form-label">Proveedor</label>
+                            <input type="text" class="form-control" id="proveedor" name="proveedor"
+                                   value="{{ producto.proveedor }}">
+                        </div>
+                        
+                        <!-- Foto Actual -->
+                        {% if producto.foto %}
+                        <div class="mb-3">
+                            <label class="form-label">Foto Actual</label>
+                            <div class="mb-2">
+                                <img src="{{ producto.foto.url }}" alt="{{ producto.nombre }}" 
+                                     class="img-thumbnail" style="max-height: 200px;">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Nueva Foto -->
+                        <div class="mb-3">
+                            <label for="foto" class="form-label">
+                                {% if producto.foto %}Cambiar Foto{% else %}Agregar Foto{% endif %}
+                            </label>
+                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'gestionar_productos' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Información adicional -->
+            <div class="card shadow mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">Información del Producto</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><strong>Fecha de Registro:</strong> {{ producto.fecha_registro|date:"d/m/Y H:i" }}</li>
+                        <li><strong>Estado:</strong> 
+                            {% if producto.activo %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </li>
+                        <li><strong>Categoría:</strong> {{ producto.get_categoria_display }}</li>
+                        <li><strong>Precio Actual:</strong> {{ producto.precio_venta|precio_chileno }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

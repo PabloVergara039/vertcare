@@ -1,0 +1,493 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Crear Historial Médico - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-success text-white shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">
+                        <i class="fas fa-plus-circle"></i> Crear Nuevo Historial Médico
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        <i class="fas fa-user-md"></i> Dr(a). {{ user.first_name }} {{ user.last_name }} | 
+                        <i class="fas fa-calendar"></i> {{ "now"|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list"></i> Formulario de Registro Médico
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="formHistorial">
+                        {% csrf_token %}
+
+                        <!-- Mensajes -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Sección 1: Selección de Mascota -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-paw text-primary"></i> 1. Selección de Paciente
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="mascota" class="form-label">
+                                            <strong>Mascota *</strong>
+                                        </label>
+                                        <select name="mascota" id="mascota" class="form-select" required>
+                                            <option value="">Seleccione una mascota...</option>
+                                            {% for mascota in mascotas %}
+                                                <option value="{{ mascota.id }}" 
+                                                        data-especie="{{ mascota.get_especie_display }}"
+                                                        data-raza="{{ mascota.raza }}"
+                                                        data-propietario="{{ mascota.propietario.get_full_name }}"
+                                                        data-edad="{{ mascota.fecha_nacimiento }}"
+                                                        data-peso="{{ mascota.peso }}">
+                                                    {{ mascota.nombre }} - {{ mascota.get_especie_display }} 
+                                                    ({{ mascota.propietario.get_full_name }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <small class="form-text text-muted">
+                                            Selecciona la mascota para la que crearás el historial médico
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <!-- Info de mascota seleccionada -->
+                                <div id="infoMascota" class="alert alert-info mt-3" style="display: none;">
+                                    <h6><i class="fas fa-info-circle"></i> Información del Paciente:</h6>
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <strong>Especie:</strong><br>
+                                            <span id="infoEspecie">-</span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <strong>Raza:</strong><br>
+                                            <span id="infoRaza">-</span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <strong>Propietario:</strong><br>
+                                            <span id="infoPropietario">-</span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <strong>Peso Actual:</strong><br>
+                                            <span id="infoPeso">-</span> kg
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 2: Síntomas -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-stethoscope text-danger"></i> 2. Síntomas
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="sintomas" class="form-label">
+                                            <strong>Descripción de Síntomas *</strong>
+                                        </label>
+                                        <textarea name="sintomas" id="sintomas" class="form-control" 
+                                                  rows="4" required
+                                                  placeholder="Describe los síntomas que presenta la mascota...&#10;Ejemplo: Tos persistente, fiebre, falta de apetito"></textarea>
+                                        <small class="form-text text-muted">
+                                            Describe todos los síntomas observados en el paciente
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 3: Diagnóstico -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-diagnoses text-primary"></i> 3. Diagnóstico
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="diagnostico" class="form-label">
+                                            <strong>Diagnóstico Clínico *</strong>
+                                        </label>
+                                        <textarea name="diagnostico" id="diagnostico" class="form-control" 
+                                                  rows="4" required
+                                                  placeholder="Ingresa el diagnóstico clínico...&#10;Ejemplo: Infección respiratoria aguda, probable bronquitis"></textarea>
+                                        <small class="form-text text-muted">
+                                            Diagnóstico profesional basado en la evaluación clínica
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 4: Tratamiento -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-prescription text-success"></i> 4. Tratamiento
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="tratamiento" class="form-label">
+                                            <strong>Plan de Tratamiento *</strong>
+                                        </label>
+                                        <textarea name="tratamiento" id="tratamiento" class="form-control" 
+                                                  rows="4" required
+                                                  placeholder="Describe el plan de tratamiento...&#10;Ejemplo: Reposo por 7 días, administrar antibiótico, control en 1 semana"></textarea>
+                                        <small class="form-text text-muted">
+                                            Detalla el tratamiento prescrito y las indicaciones
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 5: Medicamentos -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-pills text-warning"></i> 5. Medicamentos (Opcional)
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="medicamentos" class="form-label">
+                                            <strong>Medicamentos Recetados</strong>
+                                        </label>
+                                        <textarea name="medicamentos" id="medicamentos" class="form-control" 
+                                                  rows="3"
+                                                  placeholder="Lista de medicamentos...&#10;Ejemplo:&#10;- Amoxicilina 500mg: 1 tableta cada 12 horas por 7 días&#10;- Paracetamol: según dolor"></textarea>
+                                        <small class="form-text text-muted">
+                                            Incluye dosis, frecuencia y duración del tratamiento
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 6: Exámenes -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-vial text-info"></i> 6. Exámenes Realizados (Opcional)
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="examenes_realizados" class="form-label">
+                                            <strong>Exámenes y Procedimientos</strong>
+                                        </label>
+                                        <textarea name="examenes_realizados" id="examenes_realizados" 
+                                                  class="form-control" rows="3"
+                                                  placeholder="Exámenes realizados...&#10;Ejemplo:&#10;- Radiografía de tórax: Sin anomalías&#10;- Hemograma completo: Leucocitos elevados"></textarea>
+                                        <small class="form-text text-muted">
+                                            Detalla los exámenes realizados y sus resultados
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 7: Mediciones -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-heartbeat text-danger"></i> 7. Mediciones y Signos Vitales
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="peso" class="form-label">
+                                            <strong>Peso Actual (kg) *</strong>
+                                        </label>
+                                        <input type="number" name="peso" id="peso" class="form-control" 
+                                               step="0.01" min="0" max="200" required
+                                               placeholder="Ej: 15.5">
+                                        <small class="form-text text-muted">
+                                            Peso del paciente en kilogramos
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="temperatura" class="form-label">
+                                            <strong>Temperatura (°C)</strong>
+                                        </label>
+                                        <input type="number" name="temperatura" id="temperatura" 
+                                               class="form-control" step="0.1" min="30" max="45"
+                                               placeholder="Ej: 38.5">
+                                        <small class="form-text text-muted">
+                                            Temperatura corporal en grados Celsius
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 8: Observaciones -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-comment-medical text-secondary"></i> 8. Observaciones Adicionales
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="observaciones" class="form-label">
+                                            <strong>Observaciones Generales</strong>
+                                        </label>
+                                        <textarea name="observaciones" id="observaciones" 
+                                                  class="form-control" rows="3"
+                                                  placeholder="Observaciones adicionales...&#10;Ejemplo: Propietario preocupado. Mascota cooperativa durante el examen."></textarea>
+                                        <small class="form-text text-muted">
+                                            Cualquier información adicional relevante
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sección 9: Archivos -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-paperclip text-primary"></i> 9. Archivos Adjuntos (Opcional)
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <label for="archivos_adjuntos" class="form-label">
+                                            <strong>Subir Archivo</strong>
+                                        </label>
+                                        <input type="file" name="archivos_adjuntos" id="archivos_adjuntos" 
+                                               class="form-control"
+                                               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <small class="form-text text-muted">
+                                            Puedes adjuntar resultados de exámenes, radiografías, etc. 
+                                            (PDF, imágenes o documentos)
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <button type="submit" class="btn btn-success btn-lg w-100">
+                                            <i class="fas fa-save"></i> Guardar Historial Médico
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <a href="{% url 'lista_historiales' %}" class="btn btn-secondary btn-lg w-100">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <div class="alert alert-info mb-0">
+                                            <i class="fas fa-info-circle"></i> 
+                                            <strong>Nota:</strong> Los campos marcados con * son obligatorios. 
+                                            Asegúrate de completar toda la información relevante para el historial médico.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+    
+    .card-header {
+        border-bottom: 2px solid #e9ecef;
+        padding: 1rem 1.25rem;
+    }
+    
+    .card-header h6 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    
+    .form-label strong {
+        color: #2c3e50;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #11998e;
+        box-shadow: 0 0 0 0.2rem rgba(17, 153, 142, 0.25);
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+    }
+    
+    .btn {
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+    }
+    
+    small.form-text {
+        display: block;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mostrar información de la mascota seleccionada
+        const selectMascota = document.getElementById('mascota');
+        const infoMascota = document.getElementById('infoMascota');
+        
+        selectMascota.addEventListener('change', function() {
+            const option = this.options[this.selectedIndex];
+            
+            if (this.value) {
+                // Mostrar información
+                document.getElementById('infoEspecie').textContent = option.dataset.especie || '-';
+                document.getElementById('infoRaza').textContent = option.dataset.raza || '-';
+                document.getElementById('infoPropietario').textContent = option.dataset.propietario || '-';
+                document.getElementById('infoPeso').textContent = option.dataset.peso || '-';
+                
+                // Pre-llenar el campo de peso si está disponible
+                const pesoActual = option.dataset.peso;
+                if (pesoActual) {
+                    document.getElementById('peso').value = pesoActual;
+                }
+                
+                infoMascota.style.display = 'block';
+            } else {
+                infoMascota.style.display = 'none';
+            }
+        });
+        
+        // Validación del formulario
+        const form = document.getElementById('formHistorial');
+        form.addEventListener('submit', function(e) {
+            const mascota = document.getElementById('mascota').value;
+            const sintomas = document.getElementById('sintomas').value.trim();
+            const diagnostico = document.getElementById('diagnostico').value.trim();
+            const tratamiento = document.getElementById('tratamiento').value.trim();
+            const peso = document.getElementById('peso').value;
+            
+            if (!mascota) {
+                e.preventDefault();
+                alert('Por favor, selecciona una mascota');
+                document.getElementById('mascota').focus();
+                return false;
+            }
+            
+            if (!sintomas) {
+                e.preventDefault();
+                alert('Por favor, describe los síntomas');
+                document.getElementById('sintomas').focus();
+                return false;
+            }
+            
+            if (!diagnostico) {
+                e.preventDefault();
+                alert('Por favor, ingresa el diagnóstico');
+                document.getElementById('diagnostico').focus();
+                return false;
+            }
+            
+            if (!tratamiento) {
+                e.preventDefault();
+                alert('Por favor, describe el tratamiento');
+                document.getElementById('tratamiento').focus();
+                return false;
+            }
+            
+            if (!peso || peso <= 0) {
+                e.preventDefault();
+                alert('Por favor, ingresa un peso válido');
+                document.getElementById('peso').focus();
+                return false;
+            }
+            
+            // Confirmar antes de enviar
+            const confirmar = confirm('¿Estás seguro de que deseas guardar este historial médico?');
+            if (!confirmar) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        
+        // Auto-cerrar alertas después de 5 segundos
+        setTimeout(function() {
+            let alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                let bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    });
+</script>
+{% endblock %}

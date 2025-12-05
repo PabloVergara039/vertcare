@@ -1,0 +1,380 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Historiales Médicos - VetCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-danger text-white shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">
+                        <i class="fas fa-file-medical-alt"></i> Historiales Médicos
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        <i class="fas fa-clipboard-list"></i> Gestión de registros clínicos | 
+                        <i class="fas fa-user-md"></i> Dr(a). {{ user.first_name }} {{ user.last_name }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-notes-medical fa-3x text-danger"></i>
+                    </div>
+                    <h3 class="mb-0">{{ historiales.count }}</h3>
+                    <p class="text-muted mb-0">Total Historiales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-calendar-check fa-3x text-success"></i>
+                    </div>
+                    <h3 class="mb-0">{{ historiales|length }}</h3>
+                    <p class="text-muted mb-0">Mis Registros</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <a href="{% url 'crear_historial' %}" class="btn btn-danger btn-lg w-100">
+                        <i class="fas fa-plus"></i> Crear Nuevo Historial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="buscar" class="form-control" 
+                                   placeholder="Buscar por mascota, diagnóstico o propietario..."
+                                   value="{{ request.GET.buscar }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="mes" class="form-select">
+                                <option value="">Todos los meses</option>
+                                <option value="1">Enero</option>
+                                <option value="2">Febrero</option>
+                                <option value="3">Marzo</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Mayo</option>
+                                <option value="6">Junio</option>
+                                <option value="7">Julio</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Septiembre</option>
+                                <option value="10">Octubre</option>
+                                <option value="11">Noviembre</option>
+                                <option value="12">Diciembre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de historiales -->
+    {% if historiales %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Lista de Historiales
+                    </h5>
+                    <span class="badge bg-danger">{{ historiales.count }} registros</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Mascota</th>
+                                    <th>Propietario</th>
+                                    <th>Diagnóstico</th>
+                                    <th>Peso</th>
+                                    <th>Temperatura</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for historial in historiales %}
+                                <tr>
+                                    <td>
+                                        <small>
+                                            <i class="fas fa-calendar text-primary"></i> 
+                                            {{ historial.fecha|date:"d/m/Y" }}<br>
+                                            <i class="fas fa-clock text-muted"></i> 
+                                            {{ historial.fecha|date:"H:i" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ historial.mascota.nombre }}</strong><br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-paw"></i> {{ historial.mascota.get_especie_display }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {{ historial.mascota.propietario.get_full_name }}<br>
+                                        <small class="text-muted">{{ historial.mascota.propietario.rut }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ historial.diagnostico|truncatewords:5 }}</span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-weight"></i> {{ historial.peso }} kg
+                                    </td>
+                                    <td>
+                                        {% if historial.temperatura %}
+                                            <i class="fas fa-thermometer-half text-danger"></i> 
+                                            {{ historial.temperatura }}°C
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#modalDetalle{{ historial.id }}"
+                                                    title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <a href="{% url 'detalle_mascota' historial.mascota.id %}" 
+                                               class="btn btn-outline-success"
+                                               title="Ver mascota">
+                                                <i class="fas fa-dog"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal de detalles del historial -->
+                                <div class="modal fade" id="modalDetalle{{ historial.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">
+                                                    <i class="fas fa-file-medical"></i> 
+                                                    Historial Médico - {{ historial.mascota.nombre }}
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" 
+                                                        data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <strong><i class="fas fa-calendar"></i> Fecha:</strong><br>
+                                                        {{ historial.fecha|date:"d/m/Y H:i" }}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <strong><i class="fas fa-user-md"></i> Veterinario:</strong><br>
+                                                        Dr(a). {{ historial.veterinario.get_full_name }}
+                                                    </div>
+                                                </div>
+
+                                                <div class="row mb-3">
+                                                    <div class="col-md-4">
+                                                        <strong><i class="fas fa-weight"></i> Peso:</strong><br>
+                                                        {{ historial.peso }} kg
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <strong><i class="fas fa-thermometer-half"></i> Temperatura:</strong><br>
+                                                        {% if historial.temperatura %}
+                                                            {{ historial.temperatura }}°C
+                                                        {% else %}
+                                                            No registrada
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        {% if historial.proxima_visita %}
+                                                            <strong><i class="fas fa-calendar-plus"></i> Próxima visita:</strong><br>
+                                                            {{ historial.proxima_visita|date:"d/m/Y" }}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+
+                                                <hr>
+
+                                                <div class="mb-3">
+                                                    <h6 class="text-danger">
+                                                        <i class="fas fa-stethoscope"></i> Síntomas
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.sintomas }}</p>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <h6 class="text-primary">
+                                                        <i class="fas fa-diagnoses"></i> Diagnóstico
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.diagnostico }}</p>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <h6 class="text-success">
+                                                        <i class="fas fa-prescription"></i> Tratamiento
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.tratamiento }}</p>
+                                                </div>
+
+                                                {% if historial.medicamentos %}
+                                                <div class="mb-3">
+                                                    <h6 class="text-warning">
+                                                        <i class="fas fa-pills"></i> Medicamentos
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.medicamentos }}</p>
+                                                </div>
+                                                {% endif %}
+
+                                                {% if historial.examenes_realizados %}
+                                                <div class="mb-3">
+                                                    <h6 class="text-info">
+                                                        <i class="fas fa-vial"></i> Exámenes Realizados
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.examenes_realizados }}</p>
+                                                </div>
+                                                {% endif %}
+
+                                                {% if historial.observaciones %}
+                                                <div class="mb-3">
+                                                    <h6 class="text-secondary">
+                                                        <i class="fas fa-comment-medical"></i> Observaciones
+                                                    </h6>
+                                                    <p class="ms-3">{{ historial.observaciones }}</p>
+                                                </div>
+                                                {% endif %}
+
+                                                {% if historial.archivos_adjuntos %}
+                                                <div class="alert alert-info">
+                                                    <i class="fas fa-paperclip"></i> 
+                                                    <a href="{{ historial.archivos_adjuntos.url }}" 
+                                                       target="_blank" class="alert-link">
+                                                        Ver archivo adjunto
+                                                    </a>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" 
+                                                        data-bs-dismiss="modal">Cerrar</button>
+                                                <a href="{% url 'detalle_mascota' historial.mascota.id %}" 
+                                                   class="btn btn-primary">
+                                                    <i class="fas fa-dog"></i> Ver Mascota
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Sin historiales -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-file-medical fa-5x text-muted mb-4"></i>
+                    <h3 class="text-muted">No hay historiales médicos registrados</h3>
+                    <p class="text-muted mb-4">
+                        Aún no has creado ningún historial médico.<br>
+                        Comienza registrando la primera consulta veterinaria.
+                    </p>
+                    <a href="{% url 'crear_historial' %}" class="btn btn-danger btn-lg">
+                        <i class="fas fa-plus"></i> Crear Primer Historial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+    
+    .hover-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .stat-icon {
+        opacity: 0.8;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .btn {
+        border-radius: 8px;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    .table tbody tr {
+        transition: background-color 0.2s;
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .badge {
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-cerrar alertas después de 5 segundos
+    setTimeout(function() {
+        let alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            let bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+{% endblock %}

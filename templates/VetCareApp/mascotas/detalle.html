@@ -1,0 +1,85 @@
+{% extends 'VetCareApp/base.html' %}
+
+{% block title %}{{ mascota.nombre }} - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            {% if mascota.foto %}
+            <img src="{{ mascota.foto.url }}" class="img-fluid rounded shadow" alt="{{ mascota.nombre }}">
+            {% else %}
+            <div class="bg-light p-5 text-center rounded">
+                <i class="fas fa-dog fa-5x text-muted"></i>
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <h2><i class="fas fa-paw"></i> {{ mascota.nombre }}</h2>
+            <p class="lead">{{ mascota.get_especie_display }} - {{ mascota.raza }}</p>
+            
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Información General</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Sexo:</strong> {{ mascota.get_sexo_display }}</p>
+                            <p><strong>Color:</strong> {{ mascota.color }}</p>
+                            <p><strong>Peso:</strong> {{ mascota.peso }} kg</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Microchip:</strong> {{ mascota.microchip|default:"No" }}</p>
+                            <p><strong>Esterilizado:</strong> {% if mascota.esterilizado %}Sí{% else %}No{% endif %}</p>
+                            <p><strong>Propietario:</strong> {{ mascota.propietario.get_full_name }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if historial %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-file-medical"></i> Historial Médico Reciente</h5>
+                </div>
+                <div class="card-body">
+                    {% for registro in historial %}
+                    <div class="mb-3">
+                        <strong>{{ registro.fecha|date:"d/m/Y" }}</strong>
+                        <p class="mb-0">Diagnóstico: {{ registro.diagnostico|truncatewords:20 }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if vacunas %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-syringe"></i> Vacunas</h5>
+                </div>
+                <div class="card-body">
+                    {% for vacuna in vacunas %}
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle text-success"></i> {{ vacuna.nombre_vacuna }} - {{ vacuna.fecha_aplicacion|date:"d/m/Y" }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'lista_mascotas' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                {% if user.rol != 'cliente' or mascota.propietario == user %}
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

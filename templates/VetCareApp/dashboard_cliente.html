@@ -1,0 +1,278 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Cliente - VetCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">
+                        <i class="fas fa-paw"></i> ¡Bienvenido, {{ user.first_name }}!
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        <i class="fas fa-user-tag"></i> Cliente | 
+                        <i class="fas fa-clock"></i> Última conexión: {{ user.last_login|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-dog fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="mb-0">{{ total_mascotas }}</h3>
+                    <p class="text-muted mb-0">Mis Mascotas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-calendar-check fa-3x text-success"></i>
+                    </div>
+                    <h3 class="mb-0">{{ total_citas }}</h3>
+                    <p class="text-muted mb-0">Próximas Citas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-syringe fa-3x text-warning"></i>
+                    </div>
+                    <h3 class="mb-0">{{ vacunas_pendientes }}</h3>
+                    <p class="text-muted mb-0">Vacunas Pendientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm hover-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon mb-2">
+                        <i class="fas fa-shopping-cart fa-3x text-info"></i>
+                    </div>
+                    <h3 class="mb-0">0</h3>
+                    <p class="text-muted mb-0">Compras</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+        <!-- Quick Actions -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt"></i> Acciones Rápidas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_mascotas' %}" class="btn btn-outline-primary w-100 p-3">
+                                <i class="fas fa-paw fa-2x mb-2"></i>
+                                <br><strong>Mis Mascotas</strong>
+                                <small class="d-block text-muted">Ver mis mascotas</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_adopciones' %}" class="btn btn-outline-danger w-100 p-3">
+                                <i class="fas fa-heart fa-2x mb-2"></i>
+                                <br><strong>Mascotas en Adopción</strong>
+                                <small class="d-block text-muted">Ver y adoptar</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'agendar_cita' %}" class="btn btn-outline-success w-100 p-3">
+                                <i class="fas fa-calendar-plus fa-2x mb-2"></i>
+                                <br><strong>Agendar Cita</strong>
+                                <small class="d-block text-muted">Nueva cita</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'tienda' %}" class="btn btn-outline-primary w-100 p-3">
+                                <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                                <br><strong>Tienda</strong>
+                                <small class="d-block text-muted">Comprar productos</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'lista_chats' %}" class="btn btn-outline-info w-100 p-3">
+                                <i class="fas fa-comments fa-2x mb-2"></i>
+                                <br><strong>Mensajes</strong>
+                                <small class="d-block text-muted">Chat con veterinarios</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'historial_compras' %}" class="btn btn-outline-warning w-100 p-3">
+                                <i class="fas fa-receipt fa-2x mb-2"></i>
+                                <br><strong>Historial de Compras</strong>
+                                <small class="d-block text-muted">Mis facturas y boletas</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mis Mascotas -->
+            {% if mis_mascotas %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-paw"></i> Mis Mascotas
+                    </h5>
+                    <a href="{% url 'lista_mascotas' %}" class="btn btn-sm btn-primary">Ver Todas</a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for mascota in mis_mascotas %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card hover-card">
+                                {% if mascota.foto %}
+                                <img src="{{ mascota.foto.url }}" class="card-img-top" alt="{{ mascota.nombre }}" style="height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="fas fa-dog fa-3x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div class="card-body p-2">
+                                    <h6 class="mb-1">{{ mascota.nombre }}</h6>
+                                    <small class="text-muted">{{ mascota.get_especie_display }}</small>
+                                    <br>
+                                    <a href="{% url 'detalle_mascota' mascota.id %}" class="btn btn-sm btn-outline-primary mt-2">Ver Detalles</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Próximas Citas -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar"></i> Próximas Citas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if proximas_citas %}
+                        {% for cita in proximas_citas %}
+                        <div class="cita-item mb-3 p-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ cita.mascota.nombre }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> {{ cita.fecha_hora|date:"d/m/Y" }}
+                                        <br>
+                                        <i class="fas fa-clock"></i> {{ cita.fecha_hora|date:"H:i" }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-warning">{{ cita.get_estado_display }}</span>
+                            </div>
+                            <small class="text-muted d-block mt-2">{{ cita.motivo|truncatewords:10 }}</small>
+                        </div>
+                        {% endfor %}
+                        <a href="{% url 'mis_citas' %}" class="btn btn-sm btn-outline-primary w-100">Ver Todas</a>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                            <p>No tienes citas programadas</p>
+                            <a href="{% url 'mis_citas' %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Agendar Cita
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Tips & News -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb"></i> Consejos de Salud
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="tip-item mb-3">
+                        <h6 class="text-primary">
+                            <i class="fas fa-check-circle"></i> Hidratación
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Asegúrate de que tu mascota siempre tenga acceso a agua fresca y limpia.
+                        </p>
+                    </div>
+                    <div class="tip-item mb-3">
+                        <h6 class="text-primary">
+                            <i class="fas fa-check-circle"></i> Ejercicio Diario
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Los perros necesitan al menos 30 minutos de ejercicio al día.
+                        </p>
+                    </div>
+                    <div class="tip-item">
+                        <h6 class="text-primary">
+                            <i class="fas fa-check-circle"></i> Control Veterinario
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Programa chequeos veterinarios regulares cada 6 meses.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .hover-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .stat-icon {
+        opacity: 0.8;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .btn {
+        border-radius: 8px;
+    }
+    
+    .cita-item {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

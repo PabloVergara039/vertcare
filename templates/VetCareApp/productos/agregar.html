@@ -1,0 +1,142 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Agregar Producto - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Agregar Nuevo Producto
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Código -->
+                            <div class="col-md-6 mb-3">
+                                <label for="codigo" class="form-label">Código del Producto *</label>
+                                <input type="text" class="form-control" id="codigo" name="codigo" required
+                                       placeholder="Ej: PROD001">
+                            </div>
+                            
+                            <!-- Nombre -->
+                            <div class="col-md-6 mb-3">
+                                <label for="nombre" class="form-label">Nombre del Producto *</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" required
+                                       placeholder="Ej: Alimento Premium para Perros">
+                            </div>
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción *</label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" rows="3" required
+                                      placeholder="Describe el producto detalladamente..."></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Categoría -->
+                            <div class="col-md-6 mb-3">
+                                <label for="categoria" class="form-label">Categoría *</label>
+                                <select class="form-select" id="categoria" name="categoria" required>
+                                    <option value="">Selecciona una categoría</option>
+                                    {% for codigo, nombre in categorias %}
+                                    <option value="{{ codigo }}">{{ nombre }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Marca -->
+                            <div class="col-md-6 mb-3">
+                                <label for="marca" class="form-label">Marca</label>
+                                <input type="text" class="form-control" id="marca" name="marca"
+                                       placeholder="Ej: Royal Canin">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Precio Compra -->
+                            <div class="col-md-6 mb-3">
+                                <label for="precio_compra" class="form-label">Precio de Compra *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="precio_compra" name="precio_compra" 
+                                           min="0" step="1" required placeholder="10000">
+                                </div>
+                            </div>
+                            
+                            <!-- Precio Venta -->
+                            <div class="col-md-6 mb-3">
+                                <label for="precio_venta" class="form-label">Precio de Venta *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="precio_venta" name="precio_venta" 
+                                           min="0" step="1" required placeholder="15000">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Stock -->
+                            <div class="col-md-6 mb-3">
+                                <label for="stock" class="form-label">Stock Inicial *</label>
+                                <input type="number" class="form-control" id="stock" name="stock" 
+                                       min="0" value="0" required>
+                            </div>
+                            
+                            <!-- Stock Mínimo -->
+                            <div class="col-md-6 mb-3">
+                                <label for="stock_minimo" class="form-label">Stock Mínimo</label>
+                                <input type="number" class="form-control" id="stock_minimo" name="stock_minimo" 
+                                       min="0" value="5">
+                                <small class="text-muted">Alertará cuando el stock sea menor o igual a este valor</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Proveedor -->
+                        <div class="mb-3">
+                            <label for="proveedor" class="form-label">Proveedor</label>
+                            <input type="text" class="form-control" id="proveedor" name="proveedor"
+                                   placeholder="Ej: Distribuidora Pet Chile">
+                        </div>
+                        
+                        <!-- Foto -->
+                        <div class="mb-3">
+                            <label for="foto" class="form-label">Foto del Producto</label>
+                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                            <small class="text-muted">Formatos: JPG, PNG, WEBP. Tamaño máximo: 5MB</small>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Botones -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'gestionar_productos' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Guardar Producto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calcular precio de venta sugerido (ejemplo: 50% de ganancia)
+document.getElementById('precio_compra').addEventListener('input', function() {
+    const precioCompra = parseFloat(this.value) || 0;
+    const precioVentaSugerido = Math.round(precioCompra * 1.5);
+    document.getElementById('precio_venta').placeholder = `Sugerido: ${precioVentaSugerido}`;
+});
+</script>
+{% endblock %}

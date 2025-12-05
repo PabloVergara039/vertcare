@@ -1,0 +1,232 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Revisar Solicitud de Adopción - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Encabezado -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-check"></i> Solicitud de Adopción #{{ solicitud.id }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Fecha de Solicitud:</strong> {{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</p>
+                            <p><strong>Estado:</strong> 
+                                <span class="badge bg-{{ solicitud.estado_color }}">{{ solicitud.get_estado_display }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Solicitante:</strong> {{ solicitud.solicitante.get_full_name }}</p>
+                            <p><strong>Email:</strong> {{ solicitud.email_contacto }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de la Mascota -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-paw"></i> Mascota Solicitada</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            {% if solicitud.mascota.foto_principal %}
+                            <img src="{{ solicitud.mascota.foto_principal.url }}" class="img-fluid rounded" alt="{{ solicitud.mascota.nombre }}">
+                            {% else %}
+                            <div class="bg-secondary text-white p-5 text-center rounded">
+                                <i class="fas fa-paw fa-5x"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h3>{{ solicitud.mascota.nombre }}</h3>
+                            <p class="lead">
+                                <i class="fas fa-{{ solicitud.mascota.especie|lower }}"></i> 
+                                {{ solicitud.mascota.get_especie_display }} - 
+                                {{ solicitud.mascota.raza }} - 
+                                {{ solicitud.mascota.get_sexo_display }} - 
+                                {{ solicitud.mascota.get_tamano_display }}
+                            </p>
+                            <p>{{ solicitud.mascota.descripcion }}</p>
+                            <div>
+                                {% if solicitud.mascota.vacunado %}
+                                <span class="badge bg-success">Vacunado</span>
+                                {% endif %}
+                                {% if solicitud.mascota.esterilizado %}
+                                <span class="badge bg-info">Esterilizado</span>
+                                {% endif %}
+                                {% if solicitud.mascota.desparasitado %}
+                                <span class="badge bg-primary">Desparasitado</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Solicitante -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Información del Solicitante</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-id-card"></i> Datos Personales</h6>
+                            <p><strong>Nombre:</strong> {{ solicitud.solicitante.get_full_name }}</p>
+                            <p><strong>Edad:</strong> {{ solicitud.edad }} años</p>
+                            <p><strong>Ocupación:</strong> {{ solicitud.ocupacion }}</p>
+                            <p><strong>Teléfono:</strong> {{ solicitud.telefono_contacto }}</p>
+                            <p><strong>Email:</strong> {{ solicitud.email_contacto }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-home"></i> Vivienda</h6>
+                            <p><strong>Tipo:</strong> {{ solicitud.get_tipo_vivienda_display }}</p>
+                            <p><strong>Propiedad:</strong> {{ solicitud.get_tipo_propiedad_display }}</p>
+                            <p><strong>Tiene patio:</strong> {% if solicitud.tiene_patio %}Sí{% else %}No{% endif %}</p>
+                            <p><strong>Metros cuadrados:</strong> {{ solicitud.metros_cuadrados }} m²</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-paw"></i> Experiencia con Mascotas</h6>
+                            <p><strong>¿Tiene otras mascotas?</strong> {% if solicitud.tiene_otras_mascotas %}Sí{% else %}No{% endif %}</p>
+                            {% if solicitud.tiene_otras_mascotas %}
+                            <p><strong>Detalles:</strong> {{ solicitud.detalles_otras_mascotas }}</p>
+                            {% endif %}
+                            <p><strong>Experiencia:</strong></p>
+                            <p class="border p-2 bg-light">{{ solicitud.experiencia_mascotas }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-heart"></i> Motivación</h6>
+                            <p><strong>¿Por qué quiere adoptar?</strong></p>
+                            <p class="border p-2 bg-light">{{ solicitud.motivo_adopcion }}</p>
+                            <p><strong>¿Quién cuidará a la mascota?</strong></p>
+                            <p class="border p-2 bg-light">{{ solicitud.quien_cuidara }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-check-circle"></i> Compromiso</h6>
+                        <p class="border p-2 bg-light">{{ solicitud.compromiso_cuidados }}</p>
+                    </div>
+
+                    {% if solicitud.referencias %}
+                    <div class="mb-3">
+                        <h6><i class="fas fa-users"></i> Referencias Personales</h6>
+                        <p class="border p-2 bg-light">{{ solicitud.referencias }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Formulario de Decisión -->
+            {% if solicitud.estado == 'pendiente' or solicitud.estado == 'en_revision' %}
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-gavel"></i> Decisión</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Observaciones -->
+                        <div class="mb-3">
+                            <label for="observaciones" class="form-label">Observaciones (Opcional)</label>
+                            <textarea class="form-control" id="observaciones" name="observaciones" rows="3" 
+                                      placeholder="Ingresa cualquier observación sobre esta solicitud..."></textarea>
+                        </div>
+
+                        <!-- Motivo de Rechazo (solo visible si se rechaza) -->
+                        <div class="mb-3" id="motivoRechazoDiv" style="display: none;">
+                            <label for="motivo_rechazo" class="form-label">Motivo del Rechazo *</label>
+                            <textarea class="form-control" id="motivo_rechazo" name="motivo_rechazo" rows="3" 
+                                      placeholder="Explica al solicitante por qué se rechaza la solicitud..."></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Botones de Acción -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'gestionar_adopciones' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </a>
+                            <div>
+                                <button type="submit" name="accion" value="rechazar" class="btn btn-danger btn-lg me-2" 
+                                        onclick="return confirmarRechazo()">
+                                    <i class="fas fa-times-circle"></i> Rechazar
+                                </button>
+                                <button type="submit" name="accion" value="aprobar" class="btn btn-success btn-lg" 
+                                        onclick="return confirmarAprobacion()">
+                                    <i class="fas fa-check-circle"></i> Aprobar Adopción
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- Solicitud ya procesada -->
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="alert alert-{{ solicitud.estado_color }}">
+                        <h5><i class="fas fa-info-circle"></i> Esta solicitud ya fue procesada</h5>
+                        <p class="mb-0"><strong>Estado:</strong> {{ solicitud.get_estado_display }}</p>
+                        {% if solicitud.fecha_respuesta %}
+                        <p class="mb-0"><strong>Fecha de respuesta:</strong> {{ solicitud.fecha_respuesta|date:"d/m/Y H:i" }}</p>
+                        {% endif %}
+                        {% if solicitud.veterinario_revisor %}
+                        <p class="mb-0"><strong>Revisado por:</strong> {{ solicitud.veterinario_revisor.get_full_name }}</p>
+                        {% endif %}
+                        {% if solicitud.observaciones_veterinario %}
+                        <p class="mb-0"><strong>Observaciones:</strong> {{ solicitud.observaciones_veterinario }}</p>
+                        {% endif %}
+                        {% if solicitud.motivo_rechazo %}
+                        <p class="mb-0"><strong>Motivo del rechazo:</strong> {{ solicitud.motivo_rechazo }}</p>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'gestionar_adopciones' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarAprobacion() {
+    return confirm('¿Estás seguro de que deseas APROBAR esta adopción?\n\nAl aprobar:\n- La mascota será marcada como adoptada\n- La mascota dejará de estar disponible\n- El solicitante será notificado');
+}
+
+function confirmarRechazo() {
+    const motivo = document.getElementById('motivo_rechazo');
+    if (!motivo.value.trim()) {
+        alert('Por favor ingresa el motivo del rechazo');
+        document.getElementById('motivoRechazoDiv').style.display = 'block';
+        motivo.focus();
+        return false;
+    }
+    return confirm('¿Estás seguro de que deseas RECHAZAR esta solicitud?\n\nEl solicitante será notificado del rechazo.');
+}
+
+// Mostrar campo de motivo al hacer click en rechazar
+document.querySelector('button[value="rechazar"]').addEventListener('click', function(e) {
+    document.getElementById('motivoRechazoDiv').style.display = 'block';
+});
+</script>
+{% endblock %}

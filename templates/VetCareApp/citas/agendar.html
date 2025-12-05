@@ -1,0 +1,100 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Agendar Cita - VetCare{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-calendar-plus"></i> Agendar Nueva Cita</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Complete el formulario para agendar una cita veterinaria.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-paw"></i> Mascota *</label>
+                            {{ form.mascota }}
+                            {% if form.mascota.errors %}
+                                <div class="text-danger small">{{ form.mascota.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Selecciona la mascota que necesita atención</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-user-md"></i> Veterinario *</label>
+                            {{ form.veterinario }}
+                            {% if form.veterinario.errors %}
+                                <div class="text-danger small">{{ form.veterinario.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Elige el veterinario que prefieras</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-briefcase-medical"></i> Servicio *</label>
+                            {{ form.servicio }}
+                            {% if form.servicio.errors %}
+                                <div class="text-danger small">{{ form.servicio.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Tipo de consulta o servicio</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-calendar-alt"></i> Fecha y Hora *</label>
+                            {{ form.fecha_hora }}
+                            {% if form.fecha_hora.errors %}
+                                <div class="text-danger small">{{ form.fecha_hora.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Formato: DD/MM/AAAA HH:MM (ej: 25/12/2024 14:30)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-comment-medical"></i> Motivo de la Cita *</label>
+                            {{ form.motivo }}
+                            {% if form.motivo.errors %}
+                                <div class="text-danger small">{{ form.motivo.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Describe brevemente el motivo de la consulta</small>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>Importante:</strong> La cita quedará pendiente de confirmación. Recibirás una notificación cuando sea confirmada.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check"></i> Agendar Cita
+                            </button>
+                            <a href="{% url 'mis_citas' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tips para la cita -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Consejos para tu Cita</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Llega 10 minutos antes de tu cita</li>
+                        <li>Trae la cartilla de vacunación de tu mascota</li>
+                        <li>Si es la primera visita, trae información del historial médico</li>
+                        <li>Anota cualquier síntoma o comportamiento inusual</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

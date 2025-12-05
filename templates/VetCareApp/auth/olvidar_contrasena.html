@@ -1,0 +1,47 @@
+{% extends 'VetCareApp/base.html' %}
+{% load static %}
+
+{% block title %}Recuperar Contraseña - VetCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg">
+                <div class="card-header bg-warning text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-key"></i> Recuperar Contraseña
+                    </h3>
+                    <p class="mb-0 mt-2">Te enviaremos un código de verificación</p>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Ingresa tu correo electrónico y te enviaremos un código de 6 dígitos para resetear tu contraseña.
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Correo Electrónico
+                            </label>
+                            <input type="email" class="form-control form-control-lg" id="email" name="email" 
+                                   placeholder="tu@email.com" required>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg text-white">
+                                <i class="fas fa-paper-plane"></i> Enviar Código
+                            </button>
+                            <a href="{% url 'login' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver al Login
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
